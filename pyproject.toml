@@ -1,0 +1,26 @@
+# Raíz del workspace de Python (uv). No es un paquete: solo agrupa los
+# proyectos y comparte las herramientas de desarrollo y su configuración.
+[tool.uv.workspace]
+members = ["services/api", "evals"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+    "mypy>=1.13",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/F: errores · I: orden de imports · UP: sintaxis moderna · B: bugs comunes · SIM: simplificaciones
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["poker_api", "poker_evals"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"

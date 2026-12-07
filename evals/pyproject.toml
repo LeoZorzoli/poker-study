@@ -1,0 +1,16 @@
+[project]
+name = "poker-evals"
+version = "0.1.0"
+description = "Evals del coach: set dorado de manos, métricas y gate de CI."
+requires-python = ">=3.12"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/poker_evals"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
