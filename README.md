@@ -9,6 +9,38 @@ Plataforma de estudio de **Texas Hold'em No Limit** en español:
 
 > 🚧 En construcción. El plan completo está en [`docs/ROADMAP.md`](docs/ROADMAP.md) y la arquitectura en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
+## Estructura
+
+```
+apps/web/        Front (Vite + TypeScript): entrenador, rangos, banca y coach
+services/api/    API opcional (FastAPI): auth, sincronización y telemetría
+evals/           Evals del coach (Python)
+docs/            Arquitectura, ADRs y roadmap
+```
+
+## Cómo correrlo
+
+Requisitos: Node 22 o superior, y [uv](https://docs.astral.sh/uv/) para la parte de Python (uv instala Python 3.12 solo).
+
+```bash
+# Front
+npm install
+npm run dev          # servidor de desarrollo en http://localhost:5173
+npm run check        # lint + formato + tipos + tests
+npm run build        # genera apps/web/dist
+
+# Python (API y evals)
+uv sync --all-packages
+uv run ruff check .
+uv run --directory services/api pytest
+uv run --directory services/api uvicorn poker_api.main:app --reload   # http://localhost:8000/health
+uv run --directory evals pytest
+```
+
+## Deploy
+
+Cada merge a `main` publica la web en GitHub Pages: https://leozorzoli.github.io/poker-study/. El pie de la página muestra la versión y el commit publicados. Detalle en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#7-despliegue).
+
 ## Flujo de trabajo
 
 - `main`: producción (lo que se publica).

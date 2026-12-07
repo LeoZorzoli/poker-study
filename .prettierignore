@@ -1,0 +1,15 @@
+node_modules
+dist
+coverage
+package-lock.json
+uv.lock
+.venv
+# Código de la app de estudio que todavía no se migró (entra en la sección 1)
+css
+js
+data
+tools
+index.html
+
+# Los docs se escriben a mano (tablas y Mermaid): Prettier no los toca
+*.md

@@ -1,0 +1,89 @@
+# Roadmap
+
+Cada **hito** es una rama que sale de `develop` y vuelve por PR a `develop`. Cada **sección** termina con un PR de release `develop → main` y un tag.
+
+Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho
+
+## Sección 0 — Fundaciones → `v0.1.0`
+| # | Rama | Hito | Estado |
+|---|---|---|---|
+| 0.1 | `docs/arquitectura` | Arquitectura, ADRs, roadmap y flujo de trabajo | ✅ |
+| 0.2 | `chore/estructura-monorepo` | Monorepo (`apps/web`, `services/api`, `evals`), Vite + TS, lint, formato, tests, CI | ✅ |
+| 0.3 | `ci/deploy-pages` | Deploy automático de la web a GitHub Pages desde `main` | 🟨 |
+
+## Sección 1 — App de estudio → `v0.2.0`
+| # | Rama | Hito | Estado |
+|---|---|---|---|
+| 1.1 | `feat/motor-poker` | Motor: evaluador de manos, proyectos, rangos de 6/8/9, con tests | ⬜ |
+| 1.2 | `feat/entrenador` | Entrenador de manos completas + generador de la base de 3000 manos | ⬜ |
+| 1.3 | `feat/rangos` | Visor de rangos (apertura y defensa), mini mesa y quiz | ⬜ |
+| 1.4 | `feat/banca` | Registro de banca diario, indicadores, gráficos y export/import | ⬜ |
+| 1.5 | `feat/progreso` | Estadísticas del entrenador y repaso de errores | ⬜ |
+
+## Sección 2 — Historiales de GGPoker (sin LLM) → `v0.3.0`
+| # | Rama | Hito | Estado |
+|---|---|---|---|
+| 2.1 | `feat/parser-ggpoker` | Parser de historiales de GG (.txt y .zip), nicks rivales reemplazados por alias ([ADR 0004](adr/0004-anonimizacion-de-rivales.md)), fixtures reales anonimizados y test de CI que lo verifica | ⬜ |
+| 2.2 | `feat/estadisticas-jugador` | VPIP, PFR, 3bet, WTSD, bb/100 por posición y por stake | ⬜ |
+| 2.3 | `feat/detector-leaks` | Reglas de detección de errores y explicaciones de plantilla | ⬜ |
+| 2.4 | `feat/pestana-coach` | Pestaña Coach: subir historial, reporte y replayer de los spots | ⬜ |
+
+## Sección 3 — Coach con LLM en el navegador → `v0.4.0`
+| # | Rama | Hito | Estado |
+|---|---|---|---|
+| 3.1 | `feat/webllm-runtime` | WebLLM en un Web Worker: detección de capacidades, descarga y caché del modelo, progreso | ⬜ |
+| 3.2 | `feat/agente-tools` | Loop del agente, protocolo de tools y salida estructurada con JSON Schema | ⬜ |
+| 3.3 | `feat/fallbacks` | Reintentos, reparación de JSON, timeouts y cadena de fallbacks hasta las plantillas | ⬜ |
+| 3.4 | `feat/rag-teoria` | Corpus de teoría, índice de embeddings en el build y búsqueda en el navegador | ⬜ |
+| 3.5 | `feat/memoria` | Perfil de leaks persistente y su uso en el prompt | ⬜ |
+| 3.6 | `feat/chat-coach` | Chat libre con el coach, con tools y memoria | ⬜ |
+
+## Sección 4 — Backend → `v0.5.0`
+| # | Rama | Hito | Estado |
+|---|---|---|---|
+| 4.1 | `feat/api-base` | FastAPI: estructura, config, `/health`, logs estructurados, Docker y tests | ⬜ |
+| 4.2 | `feat/auth` | OAuth + JWT (access y refresh), CORS y rate limiting | ⬜ |
+| 4.3 | `feat/sync` | Sincronización de banca, progreso y perfil de leaks, con versionado | ⬜ |
+| 4.4 | `feat/telemetria` | Ingesta de eventos anónimos y dashboard | ⬜ |
+
+## Sección 5 — Calidad → `v0.6.0`
+| # | Rama | Hito | Estado |
+|---|---|---|---|
+| 5.1 | `feat/evals` | Runner de evals en Python con llama.cpp, set dorado, métricas y reporte | ⬜ |
+| 5.2 | `test/fallos-reales` | Inyección de fallos: historiales rotos, sin WebGPU, sin memoria, offline, timeouts | ⬜ |
+| 5.3 | `ci/evals-gate` | Evals rápidos en CI: si empeora la calidad, el PR no pasa | ⬜ |
+
+## Sección 6 — Producción → `v1.0.0`
+| # | Rama | Hito | Estado |
+|---|---|---|---|
+| 6.1 | `ci/deploy-api` | Deploy de la API y la base de datos | ⬜ |
+| 6.2 | `perf/latencia` | Medir y bajar la latencia: tamaño del modelo, prompt, caché y streaming | ⬜ |
+| 6.3 | `docs/lanzamiento` | README que se pueda seguir, demo pública, repo abierto | ⬜ |
+| 6.4 | `fix/feedback-usuarios` | Lectura de logs y arreglos de lo que rompen los usuarios reales | ⬜ |
+
+## Sección 7 (futuro) — Plan Pro
+Coach con Claude como proveedor opcional pago, cupos y pagos. Fuera de alcance hasta validar la beta gratuita.
+
+## Correspondencia con los objetivos de aprendizaje
+
+| Objetivo | Dónde se cubre |
+|---|---|
+| Python de verdad | 4.x (API), 5.1 (evals) |
+| Entender una API antes que un agente | 4.1–4.3 |
+| Cómo funciona un LLM | 3.1 (tokens, contexto, cuantización), 6.2 |
+| Tool calling | 3.2 |
+| RAG, embeddings y búsqueda vectorial | 3.4 |
+| Un agente real, uno solo | 3.2–3.6 |
+| Memoria | 3.5 |
+| Tools de verdad, no mocks | 3.2 (motor real) |
+| Reintentos y fallbacks | 3.3 |
+| Output estructurado | 3.2 |
+| Auth | 4.2 |
+| Observabilidad, leer los logs | 4.4, 6.4 |
+| Evals | 5.1, 5.3 |
+| Romperlo con fallos reales | 5.2 |
+| Deploy público | 0.3, 6.1 |
+| Costo en producción | 4.4 (costo $0 de inferencia, costo de hosting) |
+| Bajar la latencia | 6.2 |
+| Arreglar lo que rompen los usuarios | 6.4 |
+| Abrir la app, README, demo para el CV | 6.3 |
