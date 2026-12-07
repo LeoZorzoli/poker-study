@@ -304,7 +304,27 @@ flowchart LR
     DEVELOP -->|CI| CHECKS[lint · tests · build · evals rápidos]
 ```
 
-Los proveedores de hosting de la API y de Postgres se eligen en la sección 4 del roadmap, priorizando que tengan plan gratuito.
+**Web.** El workflow `.github/workflows/deploy-pages.yml` tiene dos jobs:
+
+```mermaid
+flowchart LR
+    T1["push a main"] --> B
+    T2["workflow_dispatch<br/>(re-publicar a mano)"] --> B
+    T3["PR que toca apps/web"] --> B
+    subgraph B["Job build"]
+        direction TB
+        B1[npm ci] --> B2["npm run build<br/>(versión + commit en el pie)"] --> B3["upload-pages-artifact<br/>apps/web/dist"]
+    end
+    B -->|"solo push / dispatch"| D["Job deploy<br/>entorno github-pages<br/>deploy-pages (OIDC)"]
+    D --> SITE["https://leozorzoli.github.io/poker-study/"]
+```
+
+- **Build:** construye `apps/web` y sube `dist/` como artefacto. También corre en los PRs, para detectar un build roto antes del release.
+- **Deploy:** publica el artefacto. Solo corre después de un push a `main` o de un dispatch manual, con permisos `pages: write` e `id-token: write` limitados a ese job.
+- **Rollback:** se revierte el merge en `main`, y ese push vuelve a publicar la versión anterior.
+- **Versión publicada:** el pie de la página muestra la versión y el commit (`v0.1.0 · 9731cc7`), así se sabe qué está en producción.
+
+**API.** Los proveedores de hosting de la API y de Postgres se eligen en la sección 4 del roadmap, priorizando que tengan plan gratuito.
 
 ## 8. Calidad: evals
 

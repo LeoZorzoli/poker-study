@@ -37,6 +37,10 @@ uv run --directory services/api uvicorn poker_api.main:app --reload   # http://l
 uv run --directory evals pytest
 ```
 
+## Deploy
+
+Cada merge a `main` publica la web en GitHub Pages: https://leozorzoli.github.io/poker-study/. El pie de la página muestra la versión y el commit publicados. Detalle en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#7-despliegue).
+
 ## Flujo de trabajo
 
 - `main`: producción (lo que se publica).

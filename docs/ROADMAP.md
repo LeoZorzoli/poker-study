@@ -7,9 +7,9 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho
 ## Sección 0 — Fundaciones → `v0.1.0`
 | # | Rama | Hito | Estado |
 |---|---|---|---|
-| 0.1 | `docs/arquitectura` | Arquitectura, ADRs, roadmap y flujo de trabajo | 🟨 |
-| 0.2 | `chore/estructura-monorepo` | Monorepo (`apps/web`, `services/api`, `evals`), Vite + TS, lint, formato, tests, CI | ⬜ |
-| 0.3 | `ci/deploy-pages` | Deploy automático de la web a GitHub Pages desde `main` | ⬜ |
+| 0.1 | `docs/arquitectura` | Arquitectura, ADRs, roadmap y flujo de trabajo | ✅ |
+| 0.2 | `chore/estructura-monorepo` | Monorepo (`apps/web`, `services/api`, `evals`), Vite + TS, lint, formato, tests, CI | ✅ |
+| 0.3 | `ci/deploy-pages` | Deploy automático de la web a GitHub Pages desde `main` | 🟨 |
 
 ## Sección 1 — App de estudio → `v0.2.0`
 | # | Rama | Hito | Estado |
