@@ -9,6 +9,7 @@
 3. **Costo de inferencia cero.** El LLM corre en la GPU del usuario (WebLLM + WebGPU). Que haya más usuarios no aumenta la factura.
 4. **Funciona siempre, aunque peor.** Si el LLM no puede correr (sin WebGPU, poca memoria, error), el coach usa explicaciones de plantilla generadas por el motor. Nunca queda sin respuesta.
 5. **El backend es opcional.** La app es 100% usable sin cuenta. El backend agrega cuenta, sincronización entre dispositivos y telemetría anónima.
+6. **Los nicks de los rivales se tapan siempre.** El parser reemplaza cada rival por un alias estable (`Rival-3f9a1c`) antes de que el dato llegue a cualquier otra parte del sistema. Ver [ADR 0004](adr/0004-anonimizacion-de-rivales.md).
 
 ## 2. Vista general
 
@@ -82,7 +83,7 @@ sequenceDiagram
 
     J->>UI: Sube el .zip exportado desde PokerCraft
     UI->>W: parse(archivo)
-    W->>W: Parsea manos, anonimiza nicks rivales
+    W->>W: Parsea manos y reemplaza nicks rivales por alias
     W->>W: Calcula estadísticas y detecta leaks (reglas)
     W-->>UI: Reporte: stats + lista de spots con error
     UI->>DB: Guarda manos y reporte

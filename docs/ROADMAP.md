@@ -23,7 +23,7 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho
 ## Sección 2 — Historiales de GGPoker (sin LLM) → `v0.3.0`
 | # | Rama | Hito | Estado |
 |---|---|---|---|
-| 2.1 | `feat/parser-ggpoker` | Parser de historiales de GG (.txt y .zip) con anonimización, y fixtures reales | ⬜ |
+| 2.1 | `feat/parser-ggpoker` | Parser de historiales de GG (.txt y .zip), nicks rivales reemplazados por alias ([ADR 0004](adr/0004-anonimizacion-de-rivales.md)), fixtures reales anonimizados y test de CI que lo verifica | ⬜ |
 | 2.2 | `feat/estadisticas-jugador` | VPIP, PFR, 3bet, WTSD, bb/100 por posición y por stake | ⬜ |
 | 2.3 | `feat/detector-leaks` | Reglas de detección de errores y explicaciones de plantilla | ⬜ |
 | 2.4 | `feat/pestana-coach` | Pestaña Coach: subir historial, reporte y replayer de los spots | ⬜ |
