@@ -23,3 +23,11 @@ body {
 .muted {
   color: #8b95a3;
 }
+
+.build {
+  position: fixed;
+  right: 16px;
+  bottom: 12px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
