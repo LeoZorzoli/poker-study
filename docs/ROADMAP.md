@@ -9,12 +9,12 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho
 |---|---|---|---|
 | 0.1 | `docs/arquitectura` | Arquitectura, ADRs, roadmap y flujo de trabajo | ✅ |
 | 0.2 | `chore/estructura-monorepo` | Monorepo (`apps/web`, `services/api`, `evals`), Vite + TS, lint, formato, tests, CI | ✅ |
-| 0.3 | `ci/deploy-pages` | Deploy automático de la web a GitHub Pages desde `main` | 🟨 |
+| 0.3 | `ci/deploy-pages` | Deploy automático de la web a GitHub Pages desde `main` | ✅ |
 
 ## Sección 1 — App de estudio → `v0.2.0`
 | # | Rama | Hito | Estado |
 |---|---|---|---|
-| 1.1 | `feat/motor-poker` | Motor: evaluador de manos, proyectos, rangos de 6/8/9, con tests | ⬜ |
+| 1.1 | `feat/motor-poker` | Motor: evaluador de manos, proyectos, rangos de 6/8/9, equidad y pot odds, con tests | 🟨 |
 | 1.2 | `feat/entrenador` | Entrenador de manos completas + generador de la base de 3000 manos | ⬜ |
 | 1.3 | `feat/rangos` | Visor de rangos (apertura y defensa), mini mesa y quiz | ⬜ |
 | 1.4 | `feat/banca` | Registro de banca diario, indicadores, gráficos y export/import | ⬜ |
