@@ -1,0 +1,59 @@
+name: Deploy a GitHub Pages
+
+on:
+  # Cada merge a main publica la web.
+  push:
+    branches: [main]
+  # Permite re-publicar a mano desde la pestaña Actions (por ejemplo, después de un rollback).
+  workflow_dispatch:
+  # En los PRs solo se construye el artefacto, para detectar problemas antes del release.
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - 'apps/web/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/deploy-pages.yml'
+
+permissions:
+  contents: read
+
+# Un solo deploy a la vez. No se cancela uno en curso: se encola el siguiente.
+concurrency:
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build de apps/web
+        run: npm run build
+        env:
+          APP_COMMIT: ${{ github.sha }}
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: apps/web/dist
+
+  deploy:
+    name: Deploy
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write # publicar en Pages
+      id-token: write # deploy-pages verifica el origen con OIDC
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v6.0.0
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1
