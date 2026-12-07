@@ -1,4 +1,18 @@
+# Node
 node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Sistema y entorno
 .DS_Store
 Thumbs.db
 *.log
