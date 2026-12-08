@@ -17,3 +17,6 @@ __pycache__/
 Thumbs.db
 *.log
 .env
+
+# Base de manos generada en cada build (npm run generate:hands)
+apps/web/public/data/
