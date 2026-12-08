@@ -1,0 +1,89 @@
+/* ---------- Historial ---------- */
+.hs-bar .spacer {
+  flex: 1;
+}
+#tab-history .progress-grid {
+  margin-bottom: 14px;
+}
+
+/* Arrastrar archivos sobre la pestaña */
+#tab-history.hs-dragging {
+  outline: 2px dashed var(--accent);
+  outline-offset: 6px;
+  border-radius: var(--radius);
+}
+.hs-empty {
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+
+/* Filtros de la lista de manos */
+.hs-filters {
+  margin-bottom: 8px;
+}
+.hs-filters .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+/* Filas que se pueden tocar */
+.hs-row,
+.hs-session {
+  cursor: pointer;
+}
+.hs-row:hover td,
+.hs-session:hover td,
+.hs-row.open td,
+.hs-session.active td {
+  background: var(--panel-2);
+}
+.hs-row:focus-visible,
+.hs-session:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.hs-session.active td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+#hs-hands-box > .btn {
+  margin-top: 10px;
+}
+
+/* Relato de una mano */
+.hs-detail td {
+  background: var(--panel-2);
+  text-align: left;
+  white-space: normal;
+}
+.hs-story {
+  padding: 4px 6px 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.hs-story p {
+  margin: 6px 0;
+}
+.hs-street {
+  margin: 8px 0;
+}
+.hs-street-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.hs-street ul,
+.hs-results {
+  margin: 2px 0 0;
+  padding-left: 18px;
+}
+.hs-results {
+  color: var(--muted);
+}
+.hs-hero {
+  color: var(--accent);
+}

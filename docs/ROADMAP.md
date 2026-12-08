@@ -23,10 +23,11 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho
 ## Sección 2 — Historiales de manos (sin LLM) → `v0.3.0`
 | # | Rama | Hito | Estado |
 |---|---|---|---|
-| 2.1 | `feat/parser-historiales` | Parser de historiales multi-sala (GGPoker y PokerStars; .txt y .zip), nicks rivales reemplazados por alias ([ADR 0004](adr/0004-anonimizacion-de-rivales.md)), fixtures inventados con el formato de cada sala y test de CI que verifica la anonimización | 🟨 |
-| 2.2 | `feat/estadisticas-jugador` | VPIP, PFR, 3bet, WTSD, bb/100 por posición y por stake | ⬜ |
-| 2.3 | `feat/detector-leaks` | Reglas de detección de errores y explicaciones de plantilla | ⬜ |
-| 2.4 | `feat/pestana-coach` | Pestaña Coach: subir historial, reporte y replayer de los spots | ⬜ |
+| 2.1 | `feat/parser-historiales` | Parser de historiales multi-sala (GGPoker y PokerStars; .txt y .zip), nicks rivales reemplazados por alias ([ADR 0004](adr/0004-anonimizacion-de-rivales.md)), fixtures inventados con el formato de cada sala y test de CI que verifica la anonimización | ✅ |
+| 2.2 | `feat/pestana-historial` | Pestaña Historial: importar .zip/.txt (guardado en IndexedDB, sin duplicar), resultado y bb/100, ganancia acumulada, desglose por stake, posición y mesa, sesiones por día y lista de manos con filtros y el relato de cada una | 🟨 |
+| 2.3 | `feat/estadisticas-jugador` | VPIP, PFR, 3-bet, WTSD y W$SD por posición y por stake, en la pestaña Historial | ⬜ |
+| 2.4 | `feat/detector-leaks` | Reglas de detección de errores y explicaciones de plantilla | ⬜ |
+| 2.5 | `feat/pestana-coach` | Pestaña Coach: reporte de leaks y replayer de los spots | ⬜ |
 
 ## Sección 3 — Coach con LLM en el navegador → `v0.4.0`
 | # | Rama | Hito | Estado |

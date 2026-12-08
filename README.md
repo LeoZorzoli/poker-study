@@ -5,6 +5,7 @@ Plataforma de estudio de **Texas Hold'em No Limit** en español:
 - Entrenador de manos completas, con 3000 manos para mesas de 6, 8 y 9 jugadores.
 - Tablas de rangos por posición, con mini mesa y quiz.
 - Progreso del entrenador: precisión por calle, mesa y posición, dónde más fallás y repaso de errores.
+- Historial de tus manos: importás el .zip de GGPoker (o los .txt de PokerStars) y ves tu resultado, bb/100, sesiones y cada mano jugada, sin que salgan de tu navegador.
 - Registro de banca: sesiones de cash y torneos por día, indicadores por modalidad y tamaño de mesa, y gráficos.
 - **Coach con IA que corre en tu navegador** y analiza tus historiales (GGPoker, PokerStars) sin que tus manos salgan de tu computadora.
 
