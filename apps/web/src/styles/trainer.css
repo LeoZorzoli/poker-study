@@ -343,12 +343,6 @@
   display: block;
   font-size: 18px;
 }
-.pos-num {
-  color: var(--good);
-}
-.neg-num {
-  color: var(--bad);
-}
 
 .side {
   background: var(--panel);

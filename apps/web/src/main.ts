@@ -1,6 +1,8 @@
 import './styles/base.css';
 import './styles/trainer.css';
 import './styles/ranges.css';
+import './styles/bankroll.css';
+import { mountBankroll } from './bankroll/view';
 import { buildLabel } from './lib/build-info';
 import { mountRanges } from './ranges/view';
 import { loadHands } from './trainer/hands-file';
@@ -21,10 +23,6 @@ const COMING: Partial<Record<TabId, { milestone: string; text: string }>> = {
   progress: {
     milestone: '1.5',
     text: 'Tus estadísticas del entrenador y repaso de errores. Tus respuestas ya se están guardando.',
-  },
-  bankroll: {
-    milestone: '1.4',
-    text: 'Registro diario de banca: inicio, cierre, depósitos, retiros y gráficos.',
   },
 };
 
@@ -61,6 +59,7 @@ for (const [id, info] of Object.entries(COMING)) {
 }
 
 mountRanges(byId('tab-ranges'));
+mountBankroll(byId('tab-bankroll'));
 
 const trainer = byId('tab-trainer');
 trainer.innerHTML = '<div class="loading">Cargando la base de manos…</div>';

@@ -262,3 +262,46 @@ a {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
   line-height: 1.45;
 }
+
+/* ---------- Indicadores (banca y, en 1.5, progreso) ---------- */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.kpi {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.kpi .k {
+  font-size: 12px;
+  color: var(--muted);
+}
+.kpi .v {
+  font-size: 21px;
+  font-weight: 700;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.kpi .s {
+  font-size: 12px;
+  color: var(--muted);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.pos-num {
+  color: var(--good);
+}
+.neg-num {
+  color: var(--bad);
+}

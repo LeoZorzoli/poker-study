@@ -1,0 +1,248 @@
+/* ---------- Banca ---------- */
+.bk-grid {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 1000px) {
+  .bk-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bk-form {
+    position: static !important;
+  }
+}
+.bk-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  position: sticky;
+  top: 70px;
+  scroll-margin-top: 70px;
+}
+.bk-form h3,
+.bk-form .full {
+  grid-column: 1 / -1;
+}
+.bk-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.bk-form input,
+.bk-form textarea {
+  width: 100%;
+  min-width: 0;
+}
+.bk-form [aria-invalid] {
+  border-color: var(--bad);
+}
+.field-err {
+  color: var(--bad);
+  font-size: 11.5px;
+  min-height: 0;
+}
+.field-err:empty {
+  display: none;
+}
+.bk-result {
+  font-weight: 700;
+  font-size: 16px;
+  padding: 8px 10px;
+  background: var(--panel-2);
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.bk-notice {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--good);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.bk-notice.error {
+  border-left-color: var(--bad);
+}
+.bk-notice.ask {
+  border-left-color: var(--accent);
+}
+.bk-notice .btn {
+  padding: 4px 10px;
+  margin-left: 4px;
+}
+
+/* Gráficos: azul/rojo validados para daltonismo (ver bankroll/chart.ts). */
+.chart-box {
+  --chart-up: #3fa7e0;
+  --chart-down: #e5605b;
+  --chart-line: var(--accent);
+}
+.chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.chart-head h3 {
+  margin: 0;
+}
+.chart {
+  position: relative;
+  width: 100%;
+  height: 220px;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.chart .empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.chart .tick {
+  fill: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.chart .grid-line {
+  stroke: #222c33;
+  stroke-width: 1;
+}
+.chart .axis-zero {
+  stroke: #5b6a74;
+  stroke-width: 1;
+}
+.chart .bar-up {
+  fill: var(--chart-up);
+}
+.chart .bar-down {
+  fill: var(--chart-down);
+}
+.chart .line {
+  fill: none;
+  stroke: var(--chart-line);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.chart .line-dot {
+  fill: var(--chart-line);
+}
+.chart .line-hover {
+  fill: var(--chart-line);
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+.chart .crosshair {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+/* Historial */
+.table-scroll {
+  overflow-x: auto;
+}
+.bk-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.bk-table th,
+.bk-table td {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+.bk-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+.bk-table .l {
+  text-align: left;
+}
+.bk-table td.notes {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  text-align: left;
+}
+.bk-table tr.editing td {
+  background: var(--panel-2);
+}
+.bk-table .actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+.icon-btn {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 2px 5px;
+  font-size: 13px;
+}
+.icon-btn:hover {
+  color: var(--text);
+}
+.small-btn {
+  padding: 3px 8px;
+  font-size: 12.5px;
+}
+.bk-type {
+  display: flex;
+}
+.bk-type button {
+  flex: 1;
+}
+.day-row td {
+  background: var(--panel-2);
+}
+.day-toggle {
+  background: none;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  white-space: nowrap;
+}
+.day-toggle .caret {
+  display: inline-block;
+  width: 1em;
+  color: var(--muted);
+}
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  margin-right: 4px;
+}
+.tag.mov {
+  border-style: dashed;
+}
+.req {
+  color: var(--accent);
+}
