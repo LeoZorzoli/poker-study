@@ -8,7 +8,9 @@ import {
 import { parseProgressBackup, toProgressBackup } from './backup';
 
 const A: AnswerRecord = [12, 1, 6, 'BTN', 2, 'rfi', 1_765_000_000_000];
-const stats = (): ProgressStats => ({ ans: [A], hands: { 12: { c: 1, t: 1, ts: A[6] } } });
+/** Respuesta con la elección y el índice de la decisión (desde el backup v2). */
+const B: AnswerRecord = [12, 1, 6, 'BTN', 0, 'rfi', A[6] + 500, 'check', 1];
+const stats = (): ProgressStats => ({ ans: [A, B], hands: { 12: { c: 1, t: 1, ts: A[6] } } });
 
 describe('backup del progreso', () => {
   it('se vuelve a importar igual', () => {
@@ -16,7 +18,7 @@ describe('backup del progreso', () => {
     expect(b).toMatchObject({
       app: 'poker-study',
       kind: 'progress',
-      v: 1,
+      v: 2,
       exportedAt: '2026-12-08T12:00:00.000Z',
     });
     expect(parseProgressBackup(JSON.stringify(b))).toEqual(stats());
@@ -36,6 +38,9 @@ describe('backup del progreso', () => {
           [1, 0, 7, 'BTN', 2, 'rfi', 1], // mesa de 7 no existe
           [1, 0, 6, 'XX', 2, 'rfi', 1], // posición inválida
           [1, 0, 6, 'BTN', 3, 'rfi', 1], // nota inválida
+          [1, 0, 6, 'BTN', 2, 'rfi', 1, 'limp', 0], // opción inválida
+          [1, 0, 6, 'BTN', 2, 'rfi', 1, 'fold', -1], // decisión inválida
+          [1, 0, 6, 'BTN', 2, 'rfi', 1, 'fold'], // le falta la decisión
           'basura',
         ],
         hands: { 12: { c: 1, t: 1, ts: 1 }, 13: { c: 3, t: 2, ts: 1 }, abc: { c: 0, t: 1, ts: 1 } },
@@ -56,7 +61,7 @@ describe('backup del progreso', () => {
     expect(() =>
       parseProgressBackup('{"version":1,"bank":[],"stats":{"ans":[],"hands":{}}}'),
     ).toThrow('no es un backup de progreso');
-    expect(() => parseProgressBackup('{"app":"poker-study","kind":"progress","v":2}')).toThrow(
+    expect(() => parseProgressBackup('{"app":"poker-study","kind":"progress","v":3}')).toThrow(
       'versión más nueva',
     );
     expect(() => parseProgressBackup('{"app":"poker-study","kind":"progress","v":1}')).toThrow(

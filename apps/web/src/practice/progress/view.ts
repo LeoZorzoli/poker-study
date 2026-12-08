@@ -1,6 +1,7 @@
 /**
  * Pestaña Progreso: precisión del entrenador por calle, mesa, posición y situación,
- * evolución por día, los spots donde más fallás y las manos con errores para repasar.
+ * evolución por día, el diagnóstico (qué errores repetís y qué hacés bien, con una enseñanza
+ * por spot) y las manos con errores para repasar.
  */
 import type { Position } from '../../engine';
 import {
@@ -13,6 +14,15 @@ import { STREETS } from '../trainer/table';
 import type { Hand, SpotType } from '../trainer/types';
 import type { TrainerApi } from '../trainer/view';
 import { drawLine } from '../../ui/chart';
+import {
+  bindDxDialog,
+  dxArticle,
+  dxDialog,
+  dxGoodTitle,
+  dxLine,
+  dxList,
+  openDxDialog,
+} from '../../ui/diagnosis';
 import { byId, cardsInline, esc } from '../../ui/dom';
 import { parseProgressBackup, toProgressBackup } from './backup';
 import {
@@ -25,11 +35,17 @@ import {
   byTable,
   daily,
   localDay,
-  MIN_SAMPLE,
   mistakeHands,
   overview,
-  weakSpots,
 } from './model';
+import {
+  type Diagnosis,
+  FAMILY_LABEL,
+  type Mistake,
+  MIN_BASE,
+  MIN_HITS,
+  diagnoseAnswers,
+} from './diagnosis';
 
 type Range = 'all' | '30' | '7';
 
@@ -44,7 +60,8 @@ const TEMPLATE = `
     <button class="btn ghost danger" id="pr-reset" type="button">Borrar progreso</button>
   </div>
   <div class="notice hidden" id="pr-notice" role="status"></div>
-  <div id="pr-body"></div>`;
+  <div id="pr-body"></div>
+  ${dxDialog('pr-dx', 'Dónde mejorar en el entrenador')}`;
 
 /** Umbrales de color de las barras. El porcentaje siempre se muestra en texto. */
 const GOOD = 0.7;
@@ -92,6 +109,7 @@ export function mountProgress(
   let range: Range = 'all';
   let confirmReset = false;
   let pendingImport: ProgressStats | null = null;
+  let diagnosis: Diagnosis | null = null;
 
   function notice(text: string, kind: 'ok' | 'error' | 'ask' = 'ok', html = false): void {
     const n = $('pr-notice');
@@ -194,6 +212,87 @@ export function mountProgress(
       trainer.practice({ pos: b.dataset['pos'] as Position, type: b.dataset['spot'] as SpotType });
   });
 
+  // ---------- diagnóstico ----------
+  const dxDialogEl = $<HTMLDialogElement>('pr-dx-dialog');
+  root.addEventListener('click', (e) => {
+    if (!(e.target as HTMLElement).closest('[data-dx-open]') || !diagnosis) return;
+    openDxDialog(dxDialogEl, $('pr-dx-detail'), diagnosisDetail(diagnosis));
+  });
+  bindDxDialog(dxDialogEl, (btn) => {
+    const m = diagnosis?.mistakes.find((x) => x.id === btn.dataset['dx']);
+    if (!m) return;
+    goTrainer();
+    if (btn.dataset['do'] === 'practice' && m.practice) trainer.practice(m.practice);
+    else trainer.review(m.handIds);
+  });
+
+  function diagnosisIntro(d: Diagnosis): string {
+    if (!d.checked) return 'Todavía no hay decisiones para revisar en este período.';
+    const fams = d.families
+      .map(
+        (f) =>
+          `${FAMILY_LABEL[f.family].toLowerCase()}: ${Math.round((f.ok / f.total) * 100)} % de ${f.total}`,
+      )
+      .join(' · ');
+    return `Revisé ${d.checked.toLocaleString('es-AR')} decisiones: acertaste el <b>${Math.round((d.matched / d.checked) * 100)} %</b> (${esc(fams)}).`;
+  }
+
+  function diagnosisBox(d: Diagnosis): string {
+    const lines = [
+      ...d.mistakes.map((m) => dxLine(m.severity, m.title, `${m.hits} de ${m.base}`)),
+      ...d.good.map((g) => dxLine('good', g.title, g.value)),
+    ];
+    return (
+      `<div class="chart-head"><h3>Dónde mejorar</h3>` +
+      (lines.length
+        ? `<button type="button" class="btn primary" data-dx-open>Ver detalle y cómo mejorar</button>`
+        : '') +
+      `</div><p class="small muted">${diagnosisIntro(d)}</p>` +
+      (lines.length
+        ? dxList(lines)
+        : `<p class="muted small">Todavía no hay errores que se repitan ni muestra para decir qué hacés bien. Seguí jugando: el diagnóstico aparece con ${MIN_BASE} decisiones de un mismo tipo.</p>`)
+    );
+  }
+
+  function diagnosisDetail(d: Diagnosis): string {
+    const mistake = (m: Mistake) => {
+      const n = m.handIds.length;
+      const practice = m.practice
+        ? `<button type="button" class="btn ghost" data-dx="${m.id}" data-do="practice">Practicar ${m.practice.type === 'rfi' ? 'aperturas' : 'defensa ante apertura'} desde ${m.practice.pos}</button>`
+        : '';
+      return dxArticle({
+        level: m.severity,
+        title: m.title,
+        meta: `${m.hits} de ${m.base} · ${esc(FAMILY_LABEL[m.family].toLowerCase())}`,
+        what: m.what,
+        how: m.how,
+        examples: m.examples,
+        actions: `<button type="button" class="btn ghost" data-dx="${m.id}" data-do="review">Repasar ${n === 1 ? 'esa mano' : `esas ${n} manos`}</button>${practice}`,
+      });
+    };
+    return (
+      `<p class="small">${diagnosisIntro(d)}</p>` +
+      (d.mistakes.length
+        ? d.mistakes.map(mistake).join('')
+        : '<p class="muted">No encontré errores que se repitan. 👏</p>') +
+      (d.good.length
+        ? dxGoodTitle +
+          d.good
+            .map((g) =>
+              dxArticle({
+                level: 'good',
+                title: g.title,
+                meta: esc(g.value),
+                what: g.what,
+                how: g.why,
+              }),
+            )
+            .join('')
+        : '') +
+      `<p class="small muted">La referencia es la jugada que recomienda el entrenador: rangos simples para cash de límites bajos antes del flop, y equidad contra el rango del rival después. Un error aparece cuando se repite: al menos ${MIN_HITS} veces, en ${MIN_BASE} decisiones o más del mismo tipo. "Repasar" juega esas manos de nuevo en Entrenar, de la más reciente a la más vieja.</p>`
+    );
+  }
+
   // ---------- render ----------
   function render(): void {
     const ans = answersInRange();
@@ -212,7 +311,7 @@ export function mountProgress(
       if (a[4] === 2) inRange.best++;
     }
     const mistakes = mistakeHands(stats, handsById);
-    const weak = weakSpots(ans);
+    diagnosis = diagnoseAnswers(ans, handsById);
     const rangeTxt = range === 'all' ? 'en total' : `en los últimos ${range} días`;
 
     body.innerHTML =
@@ -232,20 +331,12 @@ export function mountProgress(
       kpi('Manos con errores', String(all.mistakes), 'la última vez que las jugaste') +
       kpi('Días de práctica', String(all.daysActive), '') +
       `</div>` +
+      `<div class="card-box dx-box">${diagnosisBox(diagnosis)}</div>` +
       `<div class="card-box chart-box"><h3>Precisión por día (%)</h3><div class="chart" id="pr-chart"></div></div>` +
       `<div class="progress-grid">` +
       `<div class="card-box"><h3>Por calle</h3>${bars(byStreet(ans))}</div>` +
       `<div class="card-box"><h3>Por tamaño de mesa</h3>${bars(byTable(ans))}<h3 class="sub">Por situación preflop</h3>${bars(bySpot(ans))}</div>` +
       `<div class="card-box"><h3>Por posición</h3>${bars(byPosition(ans))}</div>` +
-      `<div class="card-box"><h3>Dónde más fallás</h3>` +
-      (weak.length
-        ? `<p class="muted small">Posición, calle y situación con al menos ${MIN_SAMPLE} decisiones, de peor a mejor.</p>` +
-          bars(weak, (g) => {
-            const [pos, , spot] = g.key.split('|');
-            return `<button type="button" class="btn ghost small-btn" data-go="practice" data-pos="${esc(pos)}" data-spot="${esc(spot)}" title="Jugar manos de ${esc(pos)} en esta situación">Practicar</button>`;
-          })
-        : `<p class="muted small">Todavía no hay spots con suficientes decisiones y errores. Seguí jugando.</p>`) +
-      `</div>` +
       `</div>` +
       `<div class="card-box"><div class="chart-head"><h3>Errores para repasar</h3>` +
       (mistakes.length

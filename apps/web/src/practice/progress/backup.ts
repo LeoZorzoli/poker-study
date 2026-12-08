@@ -1,6 +1,9 @@
 /**
  * Backup JSON del progreso del entrenador:
- *   { app: "poker-study", kind: "progress", v: 1, exportedAt, stats: { ans, hands } }
+ *   { app: "poker-study", kind: "progress", v: 2, exportedAt, stats: { ans, hands } }
+ *
+ * v2 (hito 2.6) agrega a cada respuesta la opción elegida y el índice de la decisión. Se
+ * siguen leyendo los backups v1, con respuestas de 7 campos.
  *
  * Al importar se valida cada respuesta: un registro roto se descarta en vez de
  * romper las estadísticas. No se aceptan backups del prototipo: sus ids apuntan
@@ -8,25 +11,30 @@
  */
 import { ALL_POSITIONS, type Position, TABLE_SIZES, type TableSize } from '../../engine';
 import type { AnswerRecord, HandRecord, ProgressStats } from '../trainer/progress';
+import type { Option } from '../trainer/types';
+
+const OPTIONS: readonly Option[] = ['fold', 'call', 'raise', '3bet', 'check', 'bet'];
 
 export interface ProgressBackup {
   app: 'poker-study';
   kind: 'progress';
-  v: 1;
+  v: 2;
   exportedAt: string;
   stats: ProgressStats;
 }
 
 export function toProgressBackup(stats: ProgressStats, now = new Date()): ProgressBackup {
-  return { app: 'poker-study', kind: 'progress', v: 1, exportedAt: now.toISOString(), stats };
+  return { app: 'poker-study', kind: 'progress', v: 2, exportedAt: now.toISOString(), stats };
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v);
 
 function isAnswer(v: unknown): v is AnswerRecord {
-  if (!Array.isArray(v) || v.length !== 7) return false;
-  const [id, street, table, pos, grade, spot, ts] = v as unknown[];
+  if (!Array.isArray(v) || (v.length !== 7 && v.length !== 9)) return false;
+  const [id, street, table, pos, grade, spot, ts, choice, node] = v as unknown[];
+  if (v.length === 9 && !(OPTIONS.includes(choice as Option) && isInt(node) && node >= 0))
+    return false;
   return (
     isInt(id) &&
     id > 0 &&
@@ -67,7 +75,7 @@ export function parseProgressBackup(text: string): ProgressStats {
       throw new Error('Ese es un backup de la banca: importalo desde la pestaña Banca.');
     throw new Error('El archivo no es un backup de progreso de Poker Study.');
   }
-  if (typeof data['v'] === 'number' && data['v'] > 1)
+  if (typeof data['v'] === 'number' && data['v'] > 2)
     throw new Error('El backup es de una versión más nueva de la app. Actualizá la página.');
   const stats = data['stats'];
   if (!isObj(stats) || !Array.isArray(stats['ans']) || !isObj(stats['hands']))

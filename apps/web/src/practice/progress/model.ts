@@ -107,43 +107,6 @@ export const bySpot = (ans: readonly AnswerRecord[]) =>
     (['rfi', 'vso'] as const).map((s) => ({ key: s, label: SPOT_LABEL[s] })),
   );
 
-/** Decisiones mínimas para que un spot cuente en "dónde más fallás". */
-export const MIN_SAMPLE = 6;
-
-/**
- * Dónde más fallás: posición × calle × situación, con al menos `minSample` decisiones
- * para que un par de errores sueltos no lo dominen. De menor a mayor precisión.
- */
-export function weakSpots(
-  ans: readonly AnswerRecord[],
-  minSample = MIN_SAMPLE,
-  limit = 5,
-): Group[] {
-  const map = new Map<string, { label: string; t: Tally; order: number }>();
-  for (const a of ans) {
-    const [, street, , pos, , spot] = a;
-    const key = `${pos}|${street}|${spot}`;
-    let g = map.get(key);
-    if (!g) {
-      g = {
-        label: `${pos} · ${STREETS[street]} · ${SPOT_LABEL[spot].toLowerCase()}`,
-        t: tally(),
-        order: ALL_POSITIONS.indexOf(pos) * 10 + street,
-      };
-      map.set(key, g);
-    }
-    add(g.t, a);
-  }
-  return [...map.entries()]
-    .filter(([, g]) => g.t.total >= minSample && g.t.ok < g.t.total)
-    .sort(
-      ([, x], [, y]) =>
-        x.t.ok / x.t.total - y.t.ok / y.t.total || y.t.total - x.t.total || x.order - y.order,
-    )
-    .slice(0, limit)
-    .map(([key, g]) => ({ key, label: g.label, ...g.t }));
-}
-
 /** Fecha local (YYYY-MM-DD) de un timestamp. */
 export function localDay(ts: number): string {
   const d = new Date(ts);

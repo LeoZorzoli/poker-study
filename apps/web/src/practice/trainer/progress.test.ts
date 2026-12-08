@@ -27,7 +27,7 @@ describe('progreso', () => {
     const storage = new MemoryStorage() as unknown as Storage;
     const stats = loadProgress(storage);
     expect(stats).toEqual({ ans: [], hands: {} });
-    recordAnswer(stats, HANDS[0]!, 0, 2, 1000);
+    recordAnswer(stats, HANDS[0]!, 0, HANDS[0]!.nodes[0]!.best, 2, 1000);
     recordHand(stats, HANDS[0]!, [2, 0, 1], 1000);
     saveProgress(stats, storage);
     const again = loadProgress(storage);

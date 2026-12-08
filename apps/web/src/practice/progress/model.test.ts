@@ -13,7 +13,6 @@ import {
   localDay,
   mistakeHands,
   overview,
-  weakSpots,
 } from './model';
 
 /** 8 de diciembre de 2026, 10:00 hora local, más `d` días. */
@@ -83,29 +82,6 @@ describe('agrupaciones', () => {
       ['rfi', 3],
       ['vso', 1],
     ]);
-  });
-});
-
-describe('weakSpots', () => {
-  it('solo con muestra suficiente y algún error, de peor a mejor', () => {
-    const list: AnswerRecord[] = [
-      // BTN flop rfi: 2/8 → 25 %
-      ...Array.from({ length: 8 }, (_, i) => ans(10 + i, 1, i < 2 ? 1 : 0)),
-      // BB preflop vso: 6/10 → 60 %
-      ...Array.from({ length: 10 }, (_, i) =>
-        ans(30 + i, 0, i < 6 ? 2 : 0, { pos: 'BB', spot: 'vso' }),
-      ),
-      // CO turn: 1/3 → muestra chica, no entra
-      ...Array.from({ length: 3 }, (_, i) => ans(50 + i, 2, i < 1 ? 1 : 0, { pos: 'CO' })),
-      // SB river: 8/8 → sin errores, no entra
-      ...Array.from({ length: 8 }, (_, i) => ans(60 + i, 3, 2, { pos: 'SB' })),
-    ];
-    const w = weakSpots(list);
-    expect(w.map((g) => [g.key, g.ok, g.total])).toEqual([
-      ['BTN|1|rfi', 2, 8],
-      ['BB|0|vso', 6, 10],
-    ]);
-    expect(w[0]!.label).toBe('BTN · Flop · te foldean hasta vos');
   });
 });
 

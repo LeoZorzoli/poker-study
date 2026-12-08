@@ -3,6 +3,7 @@ import './styles/chart.css';
 import './styles/trainer.css';
 import './styles/ranges.css';
 import './styles/progress.css';
+import './styles/diagnosis.css';
 import './styles/coach.css';
 import './styles/bankroll.css';
 import { mountBankroll } from './bankroll/view';

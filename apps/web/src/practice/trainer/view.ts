@@ -112,6 +112,8 @@ export interface TrainerApi {
   reviewMistakes(): void;
   /** Filtra por posición y situación (todas las mesas, orden aleatorio) y reparte una mano. */
   practice(f: { pos: Position; type: SpotType }): void;
+  /** Repasa esas manos en orden, una tras otra; después sigue con el filtro. */
+  review(ids: readonly number[]): void;
 }
 
 /**
@@ -131,6 +133,9 @@ export function mountTrainer(
   let pb: Playback | null = null;
   let timers: number[] = [];
   const recent: number[] = [];
+  /** Manos de un repaso (desde el diagnóstico de Progreso): ids pendientes y total. */
+  let queue: number[] = [];
+  let queueTotal = 0;
 
   $<HTMLInputElement>('f-goto').max = String(hands.length);
   $<HTMLInputElement>('f-goto').placeholder = `1-${hands.length}`;
@@ -166,6 +171,13 @@ export function mountTrainer(
   }
 
   function nextHand() {
+    while (queue.length) {
+      const h = byIdMap.get(queue.shift()!);
+      if (h) {
+        startHand(h);
+        return;
+      }
+    }
     const p = pool();
     if (!p.length) {
       clearTable();
@@ -217,6 +229,8 @@ export function mountTrainer(
     ];
     const rec = stats.hands[h.id];
     if (rec) tags.push([`Jugada antes: ${rec.c}/${rec.t}`, false]);
+    if (queueTotal) tags.push([`Repaso: ${queueTotal - queue.length} de ${queueTotal}`, true]);
+    if (queueTotal && !queue.length) queueTotal = 0;
     $('hand-header').innerHTML = tags
       .map(([text, gold]) => `<span class="chip-tag${gold ? ' gold' : ''}">${esc(text)}</span>`)
       .join('');
@@ -363,7 +377,7 @@ export function mountTrainer(
     pb.grades.push(grade);
     session.dec++;
     if (grade) session.ok++;
-    recordAnswer(stats, h, nd.s, grade);
+    recordAnswer(stats, h, pb.ni, o, grade);
     saveProgress(stats);
 
     $('action-bar').innerHTML = '';
@@ -461,7 +475,11 @@ export function mountTrainer(
   }
 
   for (const id of ['f-table', 'f-type', 'f-pos', 'f-order']) {
-    $(id).addEventListener('change', () => nextHand());
+    $(id).addEventListener('change', () => {
+      queue = [];
+      queueTotal = 0;
+      nextHand();
+    });
   }
   $<HTMLInputElement>('f-goto').addEventListener('change', (ev) => {
     const input = ev.currentTarget as HTMLInputElement;
@@ -496,11 +514,15 @@ export function mountTrainer(
 
   return {
     playHand(id) {
+      queue = [];
+      queueTotal = 0;
       const h = byIdMap.get(id);
       if (h) startHand(h);
     },
     reviewMistakes() {
       $<HTMLSelectElement>('f-order').value = 'mistakes';
+      queue = [];
+      queueTotal = 0;
       nextHand();
     },
     practice({ pos, type }) {
@@ -508,6 +530,13 @@ export function mountTrainer(
       $<HTMLSelectElement>('f-pos').value = pos;
       $<HTMLSelectElement>('f-type').value = type;
       $<HTMLSelectElement>('f-order').value = 'random';
+      queue = [];
+      queueTotal = 0;
+      nextHand();
+    },
+    review(ids) {
+      queue = ids.filter((id) => byIdMap.has(id));
+      queueTotal = queue.length;
       nextHand();
     },
   };
