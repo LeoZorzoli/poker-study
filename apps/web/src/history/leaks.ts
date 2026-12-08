@@ -250,10 +250,21 @@ export interface Leak {
   practice?: { pos: Position; type: 'rfi' | 'vso' };
 }
 
+/** Algo que Hero hace bien, con su número y por qué importa. */
+export interface Strength {
+  title: string;
+  /** El número corto, para el resumen ("70 % de 102"). */
+  value: string;
+  /** Qué hizo, con sus números. */
+  what: string;
+  /** Por qué está bien. */
+  why: string;
+}
+
 export interface LeakReport {
   leaks: Leak[];
   /** Lo que está bien, con su número. */
-  good: string[];
+  good: Strength[];
   /** Decisiones preflop revisadas y cuántas coinciden con los rangos. */
   checked: number;
   matched: number;
@@ -291,7 +302,7 @@ function examplesOf(list: readonly Decision[]): string[] {
 export function findLeaks(rows: readonly HandRow[]): LeakReport {
   const decisions = rows.flatMap(preflopDecisions);
   const leaks: Leak[] = [];
-  const good: string[] = [];
+  const good: Strength[] = [];
 
   for (const [id, rule] of Object.entries(RULES) as [keyof typeof RULES, Rule][]) {
     const base = decisions.filter((d) => d.spot === rule.spot && rule.base(d));
@@ -328,13 +339,19 @@ export function findLeaks(rows: readonly HandRow[]): LeakReport {
     rfi.length >= MIN_BASE &&
     !leaks.some((l) => l.id === 'rfi-loose' || l.id === 'rfi-tight' || l.id === 'limp')
   )
-    good.push(
-      `Cuando sos el primero en entrar, seguís tu rango de apertura (${pct(ok(rfi) / rfi.length)} de ${rfi.length} manos).`,
-    );
+    good.push({
+      title: 'Seguís tu rango de apertura',
+      value: `${pct(ok(rfi) / rfi.length)} de ${rfi.length}`,
+      what: `Cuando fuiste el primero en entrar, hiciste lo que dice tu rango (abrir o tirar) en ${ok(rfi)} de ${rfi.length} manos.`,
+      why: 'Abrir las manos correctas desde cada posición es la base de todo lo demás: entrás a los pozos con ventaja y no regalás fichas con manos que pierden a largo plazo.',
+    });
   if (vso.length >= MIN_BASE && !leaks.some((l) => l.id.startsWith('vso-')))
-    good.push(
-      `Contra una apertura, decidís como tu rango (${pct(ok(vso) / vso.length)} de ${vso.length} manos).`,
-    );
+    good.push({
+      title: 'Defendés bien ante una apertura',
+      value: `${pct(ok(vso) / vso.length)} de ${vso.length}`,
+      what: `Contra una apertura, tiraste, pagaste o resubiste como dice tu rango en ${ok(vso)} de ${vso.length} manos.`,
+      why: 'No pagás de más con manos dominadas ni regalás tus ciegas: es donde más se pierde en límites bajos.',
+    });
 
   // Postflop, por estadísticas.
   const s = sumStats(rows.map((r) => r.stats));
@@ -389,7 +406,13 @@ export function findLeaks(rows: readonly HandRow[]): LeakReport {
         cbet.opp,
         (r) => r.stats.cbet.opp && !r.stats.cbet.hit,
       );
-    else good.push(`Tu c-bet (${pct(cbet.value)} de ${cbet.opp}) está en un rango sano (50–80 %).`);
+    else
+      good.push({
+        title: 'Apostás el flop en su justa medida (c-bet)',
+        value: `${pct(cbet.value)} de ${cbet.opp}`,
+        what: `Después de subir preflop, apostaste el flop ${cbet.hit} de ${cbet.opp} veces (${pct(cbet.value)}). Lo sano está entre 50 y 80 %.`,
+        why: 'Aprovechás la iniciativa de haber subido sin apostar en piloto automático: los rivales no pueden pagarte siempre ni tirarse siempre.',
+      });
   }
 
   if (wtsd.opp >= MIN_POSTFLOP && wtsd.value !== null && wsd.value !== null) {
@@ -416,9 +439,12 @@ export function findLeaks(rows: readonly HandRow[]): LeakReport {
         (r) => r.stats.wtsd.opp && !r.stats.wtsd.hit,
       );
     else
-      good.push(
-        `Llegás al showdown en ${pct(wtsd.value)} de los flops y ganás ${pct(wsd.value)} de esos showdowns: buen equilibrio.`,
-      );
+      good.push({
+        title: 'Elegís bien qué manos llevar al showdown',
+        value: `WTSD ${pct(wtsd.value)} · W$SD ${pct(wsd.value)}`,
+        what: `De ${wtsd.opp} manos en que viste el flop, llegaste al showdown en ${pct(wtsd.value)} y ganaste ${pct(wsd.value)} de esos showdowns. Lo sano: llegar en 24–34 % y ganar al menos la mitad.`,
+        why: 'No te dejás sacar de las manos por cualquier apuesta, pero tampoco pagás hasta el final con manos que van perdiendo.',
+      });
   }
 
   const passive = rows.reduce((a, r) => a + r.stats.passive, 0);
@@ -434,7 +460,13 @@ export function findLeaks(rows: readonly HandRow[]): LeakReport {
         passive,
         (r) => r.stats.passive > 0 && r.stats.aggressive === 0,
       );
-    else good.push(`Tu agresión después del flop (AF ${s.af.toFixed(1)}) es sana.`);
+    else
+      good.push({
+        title: 'Sos agresivo después del flop',
+        value: `AF ${s.af.toFixed(1)}`,
+        what: `Después del flop apostás o subís ${s.af.toFixed(1)} veces por cada vez que pagás. Lo sano está entre 1.5 y 4.`,
+        why: 'Apostando ganás pozos sin llegar al showdown y cobrás más con tus manos buenas; pagando, solo podés ganar si tenés la mejor al final.',
+      });
   }
 
   // Primero los fuertes; dentro de cada grupo, los que más se repiten.

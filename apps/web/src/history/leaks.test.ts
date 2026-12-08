@@ -174,6 +174,33 @@ describe('reporte de leaks', () => {
     expect(leak?.bb).toBeCloseTo(-20);
   });
 
+  it('lo que hace bien también se detalla, con su número y por qué suma', async () => {
+    const open = (id: number) =>
+      hand(
+        id,
+        1,
+        'Ah Kd',
+        `Hero: raises $0.20 to $0.30
+{SB}: folds
+{BB}: folds
+Uncalled bet ($0.20) returned to Hero
+Hero collected $0.25 from pot`,
+        '$0.25',
+      );
+    const r = findLeaks(
+      await rows(Array.from({ length: 20 }, (_, i) => open(300 + i)).join('\n\n')),
+    );
+    expect(r.leaks).toEqual([]);
+    expect(r.good).toEqual([
+      {
+        title: 'Seguís tu rango de apertura',
+        value: '100 % de 20',
+        what: 'Cuando fuiste el primero en entrar, hiciste lo que dice tu rango (abrir o tirar) en 20 de 20 manos.',
+        why: expect.stringContaining('base de todo'),
+      },
+    ]);
+  });
+
   it('con poca muestra no se juzga', async () => {
     const r = findLeaks(
       await rows(Array.from({ length: 10 }, (_, i) => limp(200 + i)).join('\n\n')),

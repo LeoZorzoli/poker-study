@@ -130,7 +130,7 @@
 
 /* Dónde mejorar */
 .hs-leaks > p {
-  margin: 4px 0 12px;
+  margin: 2px 0 8px;
 }
 .hs-leak {
   border: 1px solid var(--line);
@@ -183,13 +183,70 @@
 .hs-good-title {
   margin: 14px 0 4px;
 }
-.hs-good {
-  margin: 0 0 10px;
-  padding-left: 0;
-  list-style: none;
+.hs-leak.good,
+.hs-leak-line.good {
+  border-left-color: var(--good);
 }
-.hs-good li::before {
-  content: '✓ ';
+.hs-leak.good .hs-sev,
+.hs-leak-line.good .hs-sev {
   color: var(--good);
-  font-weight: 700;
+}
+
+/* Dónde mejorar: resumen y modal */
+.hs-leak-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.hs-leak-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 4px 10px;
+  border-left: 3px solid var(--accent);
+}
+.hs-leak-line.strong {
+  border-left-color: var(--bad);
+}
+.hs-leak-line .hs-sev {
+  min-width: 78px;
+}
+.hs-leak-line.strong .hs-sev {
+  color: var(--bad);
+}
+.hs-leak-name {
+  flex: 1;
+}
+.hs-dialog {
+  width: min(860px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+}
+.hs-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.hs-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+.hs-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.hs-dialog-head h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.hs-dialog-body {
+  overflow-y: auto;
+  padding: 12px 18px 16px;
 }
