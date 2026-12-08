@@ -3,7 +3,9 @@
  * califica la respuesta y explica la jugada recomendada.
  */
 import { ALL_POSITIONS, type Position, type TableSize } from '../engine';
+import { ACT_CLASS, ACT_ES, ACT_LABEL } from '../ui/actions';
 import { backEl, byId, cardEl, cardsInline, el, esc } from '../ui/dom';
+import { seatXY } from '../ui/geometry';
 import {
   type HandFilter,
   type Order,
@@ -15,7 +17,6 @@ import {
   saveProgress,
 } from './progress';
 import {
-  ACT_LABEL,
   type Grade,
   type TableState,
   STREETS,
@@ -30,22 +31,6 @@ import {
 } from './table';
 import type { Hand, HandEvent, Option, SpotType } from './types';
 
-const ACT_CLASS: Record<Option, string> = {
-  fold: 'fold',
-  call: 'call',
-  raise: 'raise',
-  '3bet': 'threebet',
-  check: 'check',
-  bet: 'bet',
-};
-const ACT_ES: Record<Option, string> = {
-  fold: 'tirar la mano',
-  call: 'pagar',
-  raise: 'subir',
-  '3bet': 'resubir (3-bet)',
-  check: 'pasar',
-  bet: 'apostar',
-};
 const KEY_HINT: Record<Option, string> = {
   fold: 'F',
   call: 'C',
@@ -117,12 +102,6 @@ interface Playback {
   finished: boolean;
   /** Mostrar las cartas del villano (al final de la mano). */
   reveal: boolean;
-}
-
-/** Posición en la elipse de la mesa: Hero siempre abajo al centro. */
-function seatXY(k: number, n: number, rx: number, ry: number) {
-  const a = ((90 + (k * 360) / n) * Math.PI) / 180;
-  return { x: 50 + rx * Math.cos(a), y: 50 + ry * Math.sin(a) };
 }
 
 /** Monta el entrenador en `root`. `isActive` dice si la pestaña está visible (para los atajos de teclado). */

@@ -250,3 +250,15 @@ textarea {
 a {
   color: var(--accent);
 }
+.tooltip {
+  position: fixed;
+  pointer-events: none;
+  background: #0b0f12;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  z-index: 50;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  line-height: 1.45;
+}
