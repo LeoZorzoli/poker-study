@@ -87,3 +87,33 @@
 .hs-hero {
   color: var(--accent);
 }
+
+/* Estadísticas */
+.hs-stats td.hs-few {
+  opacity: 0.5;
+}
+.hs-stats tr.hs-total td {
+  font-weight: 600;
+  border-top: 1px solid var(--line);
+}
+.hs-help {
+  margin-top: 10px;
+}
+.hs-help summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.hs-help dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 8px 0;
+  font-size: 0.85rem;
+}
+.hs-help dt {
+  font-weight: 600;
+}
+.hs-help dd {
+  margin: 0;
+}

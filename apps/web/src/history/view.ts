@@ -10,6 +10,7 @@ import { describeHand } from './describe';
 import { readHistoryFiles } from './files';
 import { parseHistory } from './parse';
 import { SUPPORTED_SITES } from './sites';
+import { STAT_INFO, STAT_KEYS, sumStats, type PlayerStats } from './stats';
 import { handKey, newHands, openHistoryStore, type HistoryStore } from './store';
 import {
   ALL_HANDS,
@@ -22,6 +23,7 @@ import {
   formatMoney,
   rowOf,
   sessions,
+  stakeKey,
   totals,
   type Group,
   type HandFilter,
@@ -57,6 +59,15 @@ const bb100 = (t: Pick<Totals, 'bb100'>) =>
   t.bb100 === null ? '—' : `${t.bb100 > 0 ? '+' : ''}${t.bb100.toFixed(1)}`;
 
 /** "2026-12-06 13:47:22" → "06/12 13:47". */
+/** Menos oportunidades que esto es poca muestra: el porcentaje se muestra tenue. */
+const FEW = 30;
+
+const statCell = (s: PlayerStats, k: (typeof STAT_KEYS)[number]) => {
+  const r = s[k];
+  if (r.value === null) return '<td class="muted">—</td>';
+  return `<td class="${r.opp < FEW ? 'hs-few' : ''}" title="${r.hit} de ${r.opp}">${Math.round(r.value * 100)}%</td>`;
+};
+
 const shortTime = (s: string) => `${s.slice(8, 10)}/${s.slice(5, 7)} ${s.slice(11, 16)}`;
 
 function groupTable(groups: readonly Group[], first: string): string {
@@ -106,6 +117,7 @@ export function mountHistory(root: HTMLElement): HistoryView {
   let rows: HandRow[] = [];
   let filter: HandFilter = { ...ALL_HANDS };
   let unit: Unit = 'money';
+  let statsBy: 'position' | 'stake' = 'position';
   let shown = PAGE;
   const open = new Set<string>();
   let confirmClear = false;
@@ -314,6 +326,7 @@ export function mountHistory(root: HTMLElement): HistoryView {
         <div class="seg" id="hs-unit" role="group" aria-label="Unidad">
           <button type="button" data-v="money" class="${unit === 'money' && canMoney ? 'active' : ''}"${canMoney ? '' : ' disabled'}>${t.currency === 'chips' ? 'Fichas' : 'Plata'}</button><button type="button" data-v="bb" class="${unit === 'bb' || !canMoney ? 'active' : ''}">bb</button>
         </div></div><div class="chart" id="hs-chart"></div></div>` +
+      `<div class="card-box" id="hs-stats">${statsBox()}</div>` +
       `<div class="progress-grid">` +
       `<div class="card-box"><h3>Por stake</h3>${groupTable(byStake(rows), 'Stake')}</div>` +
       `<div class="card-box"><h3>Por posición</h3>${groupTable(byPosition(rows), 'Posición')}</div>` +
@@ -335,6 +348,39 @@ export function mountHistory(root: HTMLElement): HistoryView {
     drawChart();
   }
 
+  function statsBox(): string {
+    const groups =
+      statsBy === 'position'
+        ? ALL_POSITIONS.map((p) => ({ label: p, list: rows.filter((r) => r.position === p) }))
+        : byStake(rows).map((g) => ({
+            label: g.label,
+            list: rows.filter((r) => stakeKey(r) === g.key),
+          }));
+    const line = (label: string, list: readonly HandRow[], cls = '') => {
+      const s = sumStats(list.map((r) => r.stats));
+      return `<tr class="${cls}"><td class="l">${esc(label)}</td><td>${list.length.toLocaleString('es-AR')}</td>${STAT_KEYS.map((k) => statCell(s, k)).join('')}<td>${s.af === null ? '—' : s.af.toFixed(1)}</td></tr>`;
+    };
+    const keys = [...STAT_KEYS, 'af' as const];
+    const head = keys
+      .map((k) => `<th title="${esc(STAT_INFO[k].help)}">${STAT_INFO[k].label}</th>`)
+      .join('');
+    return `<div class="chart-head"><h3>Tus estadísticas</h3>
+        <div class="seg" id="hs-stats-by" role="group" aria-label="Desglose">
+          <button type="button" data-v="position" class="${statsBy === 'position' ? 'active' : ''}">Por posición</button><button type="button" data-v="stake" class="${statsBy === 'stake' ? 'active' : ''}">Por stake</button>
+        </div></div>
+      <div class="table-scroll"><table class="data-table hs-stats">
+        <thead><tr><th class="l">${statsBy === 'position' ? 'Posición' : 'Stake'}</th><th>Manos</th>${head}</tr></thead>
+        <tbody>${groups
+          .filter((g) => g.list.length)
+          .map((g) => line(g.label, g.list))
+          .join('')}${line('Total', rows, 'hs-total')}</tbody></table></div>
+      <details class="hs-help"><summary>Qué mide cada una</summary><dl>${keys
+        .map((k) => `<dt>${STAT_INFO[k].label}</dt><dd>${esc(STAT_INFO[k].help)}</dd>`)
+        .join(
+          '',
+        )}</dl><p class="small muted">Pasá el mouse sobre un porcentaje para ver de cuántas manos sale. Con menos de ${FEW} oportunidades el número se ve tenue: todavía es poca muestra.</p></details>`;
+  }
+
   const renderHands = () => {
     const box = root.querySelector('#hs-hands');
     if (box) box.innerHTML = handsTable();
@@ -350,6 +396,12 @@ export function mountHistory(root: HTMLElement): HistoryView {
       for (const b of root.querySelectorAll('#hs-unit button'))
         b.classList.toggle('active', b === unitBtn);
       drawChart();
+      return;
+    }
+    const byBtn = t.closest<HTMLButtonElement>('#hs-stats-by button');
+    if (byBtn) {
+      statsBy = byBtn.dataset['v'] as typeof statsBy;
+      $('hs-stats').innerHTML = statsBox();
       return;
     }
     const act = t.closest<HTMLElement>('[data-hs]')?.dataset['hs'];
