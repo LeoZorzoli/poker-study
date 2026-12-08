@@ -65,8 +65,49 @@ const FEW = 30;
 const statCell = (s: PlayerStats, k: (typeof STAT_KEYS)[number]) => {
   const r = s[k];
   if (r.value === null) return '<td class="muted">—</td>';
-  return `<td class="${r.opp < FEW ? 'hs-few' : ''}" title="${r.hit} de ${r.opp}">${Math.round(r.value * 100)}%</td>`;
+  return `<td class="${r.opp < FEW ? 'hs-few' : ''}" data-tip="${r.hit} de ${r.opp}${r.opp < FEW ? ' · todavía es poca muestra' : ''}">${Math.round(r.value * 100)}%</td>`;
 };
+
+/**
+ * Burbuja de ayuda para los elementos con `data-tip`: aparece al pasar el mouse o al enfocarlos
+ * (con el teclado o tocándolos). Es una sola, con posición fija, para que no la corte el scroll
+ * horizontal de las tablas.
+ */
+function mountTips(root: HTMLElement): void {
+  const tip = document.createElement('div');
+  tip.className = 'hs-tip';
+  tip.setAttribute('role', 'tooltip');
+  tip.hidden = true;
+  root.append(tip);
+  const show = (el: HTMLElement) => {
+    tip.textContent = el.dataset['tip'] ?? '';
+    tip.hidden = false;
+    const r = el.getBoundingClientRect();
+    const w = tip.offsetWidth;
+    const h = tip.offsetHeight;
+    const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+    const above = r.top - h - 8;
+    tip.style.left = `${left}px`;
+    tip.style.top = `${above >= 8 ? above : r.bottom + 8}px`;
+  };
+  const hide = () => {
+    tip.hidden = true;
+  };
+  const target = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>('[data-tip]');
+  root.addEventListener('mouseover', (e) => {
+    const el = target(e);
+    if (el) show(el);
+  });
+  root.addEventListener('mouseout', (e) => {
+    if (target(e)) hide();
+  });
+  root.addEventListener('focusin', (e) => {
+    const el = target(e);
+    if (el) show(el);
+  });
+  root.addEventListener('focusout', hide);
+  window.addEventListener('scroll', hide, { passive: true });
+}
 
 const shortTime = (s: string) => `${s.slice(8, 10)}/${s.slice(5, 7)} ${s.slice(11, 16)}`;
 
@@ -111,6 +152,7 @@ export interface HistoryView {
 
 export function mountHistory(root: HTMLElement): HistoryView {
   root.innerHTML = TEMPLATE;
+  mountTips(root);
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => byId<T>(id, root);
 
   let store: HistoryStore | null = null;
@@ -360,9 +402,11 @@ export function mountHistory(root: HTMLElement): HistoryView {
       const s = sumStats(list.map((r) => r.stats));
       return `<tr class="${cls}"><td class="l">${esc(label)}</td><td>${list.length.toLocaleString('es-AR')}</td>${STAT_KEYS.map((k) => statCell(s, k)).join('')}<td>${s.af === null ? '—' : s.af.toFixed(1)}</td></tr>`;
     };
-    const keys = [...STAT_KEYS, 'af' as const];
-    const head = keys
-      .map((k) => `<th title="${esc(STAT_INFO[k].help)}">${STAT_INFO[k].label}</th>`)
+    const head = [...STAT_KEYS, 'af' as const]
+      .map(
+        (k) =>
+          `<th><span class="hs-tip-target" tabindex="0" data-tip="${esc(STAT_INFO[k].help)}">${STAT_INFO[k].label}</span></th>`,
+      )
       .join('');
     return `<div class="chart-head"><h3>Tus estadísticas</h3>
         <div class="seg" id="hs-stats-by" role="group" aria-label="Desglose">
@@ -374,11 +418,7 @@ export function mountHistory(root: HTMLElement): HistoryView {
           .filter((g) => g.list.length)
           .map((g) => line(g.label, g.list))
           .join('')}${line('Total', rows, 'hs-total')}</tbody></table></div>
-      <details class="hs-help"><summary>Qué mide cada una</summary><dl>${keys
-        .map((k) => `<dt>${STAT_INFO[k].label}</dt><dd>${esc(STAT_INFO[k].help)}</dd>`)
-        .join(
-          '',
-        )}</dl><p class="small muted">Pasá el mouse sobre un porcentaje para ver de cuántas manos sale. Con menos de ${FEW} oportunidades el número se ve tenue: todavía es poca muestra.</p></details>`;
+      <p class="small muted hs-note">Pasá el mouse por el nombre de una estadística para ver qué mide, o por un porcentaje para ver de cuántas manos sale. Los números tenues son poca muestra.</p>`;
   }
 
   const renderHands = () => {
