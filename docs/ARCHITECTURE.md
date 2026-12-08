@@ -341,7 +341,20 @@ flowchart LR
     GATE -->|no| PASS[OK]
 ```
 
-## 9. Estructura del repositorio (objetivo)
+## 9. Estructura del repositorio
+
+### 9.1 Hoy: tres módulos en `apps/web/src`
+
+| Carpeta | Módulo | Sus datos |
+|---|---|---|
+| `practice/` (`trainer/`, `progress/`, `ranges/`) | Práctica: entrenador, progreso y rangos | Tus respuestas al entrenador (`localStorage`) |
+| `coach/` | Coach: historial importado, estadísticas, dónde mejorar | Tus manos reales, anonimizadas (IndexedDB), sin plata |
+| `bankroll/` | Banca | Tu plata, cargada a mano (`localStorage`) |
+| `engine/`, `ui/`, `lib/` | Compartido | — |
+
+Ningún módulo importa a otro (lo verifica `src/modules.test.ts`). Solo `main.ts` los conecta: por ejemplo, "Practicar" desde Coach llama al entrenador por una función que le pasa `main.ts`.
+
+### 9.2 Objetivo
 
 ```
 apps/web/            front (Vite + TS): UI, núcleo, workers del coach
