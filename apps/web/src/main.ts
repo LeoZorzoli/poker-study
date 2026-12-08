@@ -3,8 +3,10 @@ import './styles/chart.css';
 import './styles/trainer.css';
 import './styles/ranges.css';
 import './styles/progress.css';
+import './styles/history.css';
 import './styles/bankroll.css';
 import { mountBankroll } from './bankroll/view';
+import { type HistoryView, mountHistory } from './history/view';
 import { buildLabel } from './lib/build-info';
 import { type ProgressView, mountProgress } from './progress/view';
 import { mountRanges } from './ranges/view';
@@ -13,12 +15,13 @@ import { loadProgress } from './trainer/progress';
 import { mountTrainer } from './trainer/view';
 import { byId, esc } from './ui/dom';
 
-type TabId = 'trainer' | 'ranges' | 'progress' | 'bankroll';
+type TabId = 'trainer' | 'ranges' | 'progress' | 'history' | 'bankroll';
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'trainer', label: 'Entrenador' },
   { id: 'ranges', label: 'Rangos' },
   { id: 'progress', label: 'Progreso' },
+  { id: 'history', label: 'Historial' },
   { id: 'bankroll', label: 'Banca' },
 ];
 
@@ -37,6 +40,7 @@ app.innerHTML = `
 
 let active: TabId = 'trainer';
 let progress: ProgressView | null = null;
+let history: HistoryView | null = null;
 
 function goTab(id: TabId): void {
   active = id;
@@ -46,6 +50,8 @@ function goTab(id: TabId): void {
     p.classList.toggle('active', p.id === `tab-${id}`);
   // Progreso se recalcula al mostrarse: el entrenador sumó respuestas mientras tanto.
   if (id === 'progress') progress?.refresh();
+  // El gráfico del historial se dibuja con el ancho real, que es 0 mientras la pestaña está oculta.
+  if (id === 'history') history?.refresh();
   window.scrollTo({ top: 0 });
 }
 for (const btn of app.querySelectorAll<HTMLButtonElement>('.tab'))
@@ -53,6 +59,7 @@ for (const btn of app.querySelectorAll<HTMLButtonElement>('.tab'))
 
 mountRanges(byId('tab-ranges'));
 mountBankroll(byId('tab-bankroll'));
+history = mountHistory(byId('tab-history'));
 
 // El progreso es un solo objeto compartido: el entrenador lo escribe y Progreso lo lee.
 const stats = loadProgress();
