@@ -19,7 +19,7 @@ flowchart LR
 
     subgraph WEB["Navegador · app estática en GitHub Pages"]
         direction TB
-        UI["UI<br/>Entrenador · Rangos · Banca · Coach"]
+        UI["UI<br/>Práctica · Coach · Banca"]
         subgraph CORE["Núcleo determinístico (JS)"]
             PARSER["Parser de historiales<br/>(GG, Stars · .txt / .zip)"]
             ENGINE["Motor<br/>evaluador · equidad · rangos"]
@@ -59,7 +59,7 @@ flowchart LR
 
 | Pieza | Dónde corre | Tecnología | Qué hace |
 |---|---|---|---|
-| UI | Navegador | Vite + TypeScript, sin framework pesado | Entrenador, rangos, banca y coach |
+| UI | Navegador | Vite + TypeScript, sin framework pesado | Práctica (entrenador, progreso, rangos), Coach y Banca |
 | Núcleo determinístico | Navegador (Web Worker) | TypeScript | Parsear historiales, calcular equidad y estadísticas, detectar leaks |
 | Coach | Navegador (Web Worker) | WebLLM (`@mlc-ai/web-llm`) | Explicar los errores y responder preguntas usando las tools |
 | RAG | Navegador | Embeddings con `transformers.js` + índice precalculado | Buscar teoría relevante para cada explicación |
@@ -341,7 +341,20 @@ flowchart LR
     GATE -->|no| PASS[OK]
 ```
 
-## 9. Estructura del repositorio (objetivo)
+## 9. Estructura del repositorio
+
+### 9.1 Hoy: tres módulos en `apps/web/src`
+
+| Carpeta | Módulo | Sus datos |
+|---|---|---|
+| `practice/` (`trainer/`, `progress/`, `ranges/`) | Práctica: entrenador, progreso y rangos | Tus respuestas al entrenador (`localStorage`) |
+| `coach/` | Coach: historial importado, estadísticas, dónde mejorar | Tus manos reales, anonimizadas (IndexedDB), sin plata |
+| `bankroll/` | Banca | Tu plata, cargada a mano (`localStorage`) |
+| `engine/`, `ui/`, `lib/` | Compartido | — |
+
+Ningún módulo importa a otro (lo verifica `src/modules.test.ts`). Solo `main.ts` los conecta: por ejemplo, "Practicar" desde Coach llama al entrenador por una función que le pasa `main.ts`.
+
+### 9.2 Objetivo
 
 ```
 apps/web/            front (Vite + TS): UI, núcleo, workers del coach

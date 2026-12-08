@@ -2,7 +2,7 @@
  * Cuentas de la pestaña Historial, sin DOM: totales, sesiones, desgloses, curva de ganancia y
  * filtros de la lista de manos. Todo sale de `netResult` (centavos) y de las ciegas de cada mano.
  */
-import { ALL_POSITIONS, type Position } from '../engine';
+import type { Position } from '../engine';
 import { netResult } from './results';
 import { handStats, type HandStats } from './stats';
 import type { ParsedHand } from './types';
@@ -99,21 +99,6 @@ export const stakeKey = (r: HandRow) =>
 export const byStake = (rows: readonly HandRow[]) =>
   group(rows, stakeKey, (r) => stakeLabel(r.hand));
 
-export const byPosition = (rows: readonly HandRow[]) =>
-  group(
-    rows,
-    (r) => r.position,
-    (r) => r.position,
-    ALL_POSITIONS,
-  );
-
-export const byTableSize = (rows: readonly HandRow[]) =>
-  group(
-    rows,
-    (r) => String(r.hand.table.max).padStart(2, '0'),
-    (r) => `${r.hand.table.max}-max`,
-  );
-
 export interface Session extends Totals {
   /** Fecha `YYYY-MM-DD`, tal como la escribe la sala. */
   date: string;
@@ -142,33 +127,6 @@ export function sessions(rows: readonly HandRow[]): Session[] {
       };
     })
     .reverse();
-}
-
-export type Unit = 'money' | 'bb';
-
-export interface CurvePoint {
-  /** Número de mano (desde 1). */
-  n: number;
-  value: number;
-  hand: ParsedHand;
-}
-
-/**
- * Ganancia acumulada mano a mano, en centavos o en bb. Con muchas manos se queda con a lo sumo
- * `max` puntos (siempre el último), para que el gráfico siga siendo liviano.
- */
-export function curve(rows: readonly HandRow[], unit: Unit, max = 300): CurvePoint[] {
-  const sorted = [...rows].sort(byTime);
-  const step = Math.max(1, Math.ceil(sorted.length / max));
-  const out: CurvePoint[] = [];
-  let acc = 0;
-  sorted.forEach((r, i) => {
-    acc += unit === 'money' ? r.net : r.bb;
-    if ((i + 1) % step === 0 || i === sorted.length - 1) {
-      out.push({ n: i + 1, value: acc, hand: r.hand });
-    }
-  });
-  return out;
 }
 
 export interface HandFilter {

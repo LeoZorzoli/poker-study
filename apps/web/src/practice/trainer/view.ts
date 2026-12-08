@@ -2,10 +2,10 @@
  * Vista del entrenador: reproduce una mano de la base, frena en cada decisión de Hero,
  * califica la respuesta y explica la jugada recomendada.
  */
-import { ALL_POSITIONS, type Position, type TableSize } from '../engine';
-import { ACT_CLASS, ACT_ES, ACT_LABEL } from '../ui/actions';
-import { backEl, byId, cardEl, cardsInline, el, esc } from '../ui/dom';
-import { seatXY } from '../ui/geometry';
+import { ALL_POSITIONS, type Position, type TableSize } from '../../engine';
+import { ACT_CLASS, ACT_ES, ACT_LABEL } from '../../ui/actions';
+import { backEl, byId, cardEl, cardsInline, el, esc } from '../../ui/dom';
+import { seatXY } from '../../ui/geometry';
 import {
   type HandFilter,
   type Order,

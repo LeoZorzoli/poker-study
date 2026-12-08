@@ -2,7 +2,7 @@
  * Pestaña Progreso: precisión del entrenador por calle, mesa, posición y situación,
  * evolución por día, los spots donde más fallás y las manos con errores para repasar.
  */
-import type { Position } from '../engine';
+import type { Position } from '../../engine';
 import {
   type ProgressStats,
   replaceProgress,
@@ -12,8 +12,8 @@ import {
 import { STREETS } from '../trainer/table';
 import type { Hand, SpotType } from '../trainer/types';
 import type { TrainerApi } from '../trainer/view';
-import { drawLine } from '../ui/chart';
-import { byId, cardsInline, esc } from '../ui/dom';
+import { drawLine } from '../../ui/chart';
+import { byId, cardsInline, esc } from '../../ui/dom';
 import { parseProgressBackup, toProgressBackup } from './backup';
 import {
   type Group,
@@ -200,7 +200,7 @@ export function mountProgress(
     const body = $('pr-body');
     if (!stats.ans.length) {
       body.innerHTML = `<div class="placeholder"><h2>Todavía no hay progreso</h2>
-        <p>Jugá manos en el Entrenador: cada decisión se guarda y acá vas a ver tu precisión por calle, mesa y posición, en qué spots fallás más y las manos para repasar.</p>
+        <p>Jugá manos en Entrenar: cada decisión se guarda y acá vas a ver tu precisión por calle, mesa y posición, en qué spots fallás más y las manos para repasar.</p>
         <p><button type="button" class="btn primary" data-go="start">Ir al entrenador</button></p></div>`;
       return;
     }

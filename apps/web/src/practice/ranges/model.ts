@@ -19,8 +19,8 @@ import {
   openerTier,
   randInt,
   rangeOf,
-} from '../engine';
-import type { PlayerAction } from '../ui/actions';
+} from '../../engine';
+import type { PlayerAction } from '../../ui/actions';
 
 export type RangeMode = 'rfi' | 'def';
 

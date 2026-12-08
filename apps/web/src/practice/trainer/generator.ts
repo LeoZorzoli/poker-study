@@ -38,7 +38,7 @@ import {
   strengthClass,
   type Draws,
   type Range,
-} from '../engine';
+} from '../../engine';
 import type {
   ActionEvent,
   Act,

@@ -2,7 +2,7 @@
  * Progreso del entrenador guardado en localStorage (clave `pk_stats`).
  * La pestaña Progreso (hito 1.5) lee estos mismos datos.
  */
-import type { Position, TableSize } from '../engine';
+import type { Position, TableSize } from '../../engine';
 import type { Grade } from './table';
 import type { Hand, SpotType, Street } from './types';
 

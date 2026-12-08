@@ -13,11 +13,11 @@ import {
   openerTier,
   rangeOf,
   rangePct,
-} from '../engine';
-import { ACT_CLASS, ACT_LABEL } from '../ui/actions';
-import { byId, cardEl, el, esc } from '../ui/dom';
-import { seatXY } from '../ui/geometry';
-import { hideTip, showTip } from '../ui/tooltip';
+} from '../../engine';
+import { ACT_CLASS, ACT_LABEL } from '../../ui/actions';
+import { byId, cardEl, el, esc } from '../../ui/dom';
+import { seatXY } from '../../ui/geometry';
+import { hideTip, showTip } from '../../ui/tooltip';
 import {
   type CellAction,
   type QuizSpot,

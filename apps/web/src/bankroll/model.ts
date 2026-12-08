@@ -471,6 +471,6 @@ const MONTHS_ES = [
   'dic',
 ];
 
-export const formatDate = (s: string) => `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}`;
+export { formatDate } from '../ui/dates';
 export const formatMonth = (m: string) =>
   `${MONTHS_ES[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
