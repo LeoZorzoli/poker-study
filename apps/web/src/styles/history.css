@@ -2,12 +2,12 @@
 .hs-bar .spacer {
   flex: 1;
 }
-#tab-history .progress-grid {
+#tab-coach .progress-grid {
   margin-bottom: 14px;
 }
 
 /* Arrastrar archivos sobre la pestaña */
-#tab-history.hs-dragging {
+#tab-coach.hs-dragging {
   outline: 2px dashed var(--accent);
   outline-offset: 6px;
   border-radius: var(--radius);

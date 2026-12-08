@@ -1,5 +1,5 @@
 /**
- * Pestaña Historial: importar historiales (.zip/.txt), ver el resultado, las sesiones, los
+ * Pestaña Coach: importar historiales (.zip/.txt), ver el resultado, las sesiones, los
  * desgloses y cada mano con su relato. Las manos quedan en IndexedDB y no salen del navegador.
  */
 import { ALL_POSITIONS, cardStr, type Position } from '../engine';
@@ -30,7 +30,6 @@ import {
   type HandFilter,
   type HandRow,
   type Totals,
-  type Unit,
 } from './summary';
 import type { ParsedHand } from './types';
 
@@ -57,9 +56,6 @@ const kpi = (k: string, v: string, s = '', cls = '') =>
   `<div class="kpi"><div class="k">${k}</div><div class="v ${cls}">${v}</div><div class="s">${s}</div></div>`;
 
 const signCls = (x: number) => (x > 0 ? 'pos-num' : x < 0 ? 'neg-num' : '');
-
-const money = (t: Pick<Totals, 'net' | 'currency'>) =>
-  t.net === null ? '—' : formatMoney(t.net, t.currency, true);
 
 const bb100 = (t: Pick<Totals, 'bb100'>) =>
   t.bb100 === null ? '—' : `${t.bb100 > 0 ? '+' : ''}${t.bb100.toFixed(1)}`;
@@ -120,11 +116,11 @@ const shortTime = (s: string) => `${s.slice(8, 10)}/${s.slice(5, 7)} ${s.slice(1
 function groupTable(groups: readonly Group[], first: string): string {
   if (!groups.length) return '<p class="muted small">Sin manos.</p>';
   return `<div class="table-scroll"><table class="data-table">
-    <thead><tr><th class="l">${first}</th><th>Manos</th><th>Resultado</th><th>bb/100</th></tr></thead>
+    <thead><tr><th class="l">${first}</th><th>Manos</th><th>Resultado (bb)</th><th>bb/100</th></tr></thead>
     <tbody>${groups
       .map(
         (g) => `<tr><td class="l">${esc(g.label)}</td><td>${g.hands.toLocaleString('es-AR')}</td>
-          <td class="${signCls(g.net ?? g.bb)}">${money(g)}</td><td class="${signCls(g.bb)}">${bb100(g)}</td></tr>`,
+          <td class="${signCls(g.bb)}">${formatBb(g.bb)}</td><td class="${signCls(g.bb)}">${bb100(g)}</td></tr>`,
       )
       .join('')}</tbody></table></div>`;
 }
@@ -169,7 +165,6 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions = {}): H
   let store: HistoryStore | null = null;
   let rows: HandRow[] = [];
   let filter: HandFilter = { ...ALL_HANDS };
-  let unit: Unit = 'money';
   let statsBy: 'position' | 'stake' = 'position';
   let report: LeakReport | null = null;
   let shown = PAGE;
@@ -289,16 +284,12 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions = {}): H
   function drawChart(): void {
     const box = root.querySelector<HTMLElement>('#hs-chart');
     if (!box) return;
-    const t = totals(rows);
-    const u: Unit = unit === 'money' && t.net === null ? 'bb' : unit;
-    const pts: Point[] = curve(rows, u).map((p) => ({
+    const pts: Point[] = curve(rows, 'bb').map((p) => ({
       label: `${p.hand.playedAt.slice(8, 10)}/${p.hand.playedAt.slice(5, 7)}`,
-      value: u === 'money' ? p.value : Math.round(p.value * 10) / 10,
-      tip: `Mano ${p.n.toLocaleString('es-AR')} · ${shortTime(p.hand.playedAt)}<br><b>${
-        u === 'money' ? formatMoney(p.value, t.currency, true) : formatBb(p.value)
-      }</b>`,
+      value: Math.round(p.value * 10) / 10,
+      tip: `Mano ${p.n.toLocaleString('es-AR')} · ${shortTime(p.hand.playedAt)}<br><b>${formatBb(p.value)}</b>`,
     }));
-    drawLine(box, pts, u === 'money' ? 100 : 1);
+    drawLine(box, pts, 1);
   }
 
   function handsTable(): string {
@@ -330,11 +321,10 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions = {}): H
           <td class="l">${r.position}</td>
           <td class="l">${cardsInline((hero?.cards ?? []).map(cardStr))}</td>
           <td class="l">${board.length ? cardsInline(board) : '<span class="muted">—</span>'}${r.hand.boards.length > 1 ? ' <span class="muted small">×2</span>' : ''}</td>
-          <td class="${signCls(r.net)}">${formatMoney(r.net, r.hand.stakes.currency, true)}</td>
-          <td class="${signCls(r.net)}">${formatBb(r.bb)}</td>
+          <td class="${signCls(r.bb)}">${formatBb(r.bb)}</td>
         </tr>`;
         return open.has(k)
-          ? `${row}<tr class="hs-detail"><td colspan="7">${storyHtml(r.hand)}</td></tr>`
+          ? `${row}<tr class="hs-detail"><td colspan="6">${storyHtml(r.hand)}</td></tr>`
           : row;
       })
       .join('');
@@ -343,7 +333,7 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions = {}): H
         ? `<button type="button" class="btn ghost" data-hs="more">Ver ${Math.min(PAGE, list.length - shown)} más (quedan ${(list.length - shown).toLocaleString('es-AR')})</button>`
         : '';
     return `${head}<div class="table-scroll"><table class="data-table hs-hands">
-      <thead><tr><th class="l">Fecha</th><th class="l">Stake</th><th class="l">Posición</th><th class="l">Cartas</th><th class="l">Board</th><th>Resultado</th><th>bb</th></tr></thead>
+      <thead><tr><th class="l">Fecha</th><th class="l">Stake</th><th class="l">Posición</th><th class="l">Cartas</th><th class="l">Board</th><th>Resultado (bb)</th></tr></thead>
       <tbody>${body}</tbody></table></div>${more}`;
   }
 
@@ -360,15 +350,16 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions = {}): H
     }
     const t = totals(rows);
     const days = sessions(rows);
-    const canMoney = t.net !== null;
     body.innerHTML =
       `<div class="kpis">` +
       kpi('Manos', t.hands.toLocaleString('es-AR')) +
       kpi(
         'Resultado',
-        money(t),
-        `${formatBb(t.bb)}${byStake(rows).length > 1 ? ' sumando todos los stakes' : ''}`,
-        signCls(t.net ?? t.bb),
+        formatBb(t.bb),
+        byStake(rows).length > 1
+          ? 'en ciegas grandes, sumando todos los stakes'
+          : 'en ciegas grandes',
+        signCls(t.bb),
       ) +
       kpi('bb/100', bb100(t), 'ciegas grandes cada 100 manos', signCls(t.bb)) +
       kpi(
@@ -377,11 +368,9 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions = {}): H
         `${new Set(rows.map((r) => r.hand.table.name)).size} mesas`,
       ) +
       `</div>` +
-      `<div class="card-box chart-box"><div class="chart-head"><h3>Ganancia acumulada</h3>
-        <div class="seg" id="hs-unit" role="group" aria-label="Unidad">
-          <button type="button" data-v="money" class="${unit === 'money' && canMoney ? 'active' : ''}"${canMoney ? '' : ' disabled'}>${t.currency === 'chips' ? 'Fichas' : 'Plata'}</button><button type="button" data-v="bb" class="${unit === 'bb' || !canMoney ? 'active' : ''}">bb</button>
-        </div></div><div class="chart" id="hs-chart"></div></div>` +
       `<div class="card-box hs-leaks">${leaksBox()}</div>` +
+      `<div class="card-box chart-box"><div class="chart-head"><h3>Ganancia acumulada (bb)</h3></div>
+        <div class="chart" id="hs-chart"></div></div>` +
       `<div class="card-box" id="hs-stats">${statsBox()}</div>` +
       `<div class="progress-grid">` +
       `<div class="card-box"><h3>Por stake</h3>${groupTable(byStake(rows), 'Stake')}</div>` +
@@ -389,7 +378,7 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions = {}): H
       `<div class="card-box"><h3>Por tamaño de mesa</h3>${groupTable(byTableSize(rows), 'Mesa')}</div>` +
       `</div>` +
       `<div class="card-box"><h3>Sesiones</h3><div class="table-scroll"><table class="data-table hs-sessions">
-        <thead><tr><th class="l">Día</th><th class="l">Horario</th><th>Mesas</th><th class="l">Stakes</th><th>Manos</th><th>Resultado</th><th>bb/100</th></tr></thead>
+        <thead><tr><th class="l">Día</th><th class="l">Horario</th><th>Mesas</th><th class="l">Stakes</th><th>Manos</th><th>Resultado (bb)</th><th>bb/100</th></tr></thead>
         <tbody>${days
           .map(
             (
@@ -397,7 +386,7 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions = {}): H
             ) => `<tr class="hs-session${filter.date === d.date ? ' active' : ''}" data-date="${d.date}" tabindex="0" title="Ver las manos de este día">
               <td class="l">${formatDate(d.date)}</td><td class="l">${d.first}–${d.last}</td><td>${d.tables}</td>
               <td class="l">${esc(d.stakes.join(', '))}</td><td>${d.hands.toLocaleString('es-AR')}</td>
-              <td class="${signCls(d.net ?? d.bb)}">${money(d)}</td><td class="${signCls(d.bb)}">${bb100(d)}</td></tr>`,
+              <td class="${signCls(d.bb)}">${formatBb(d.bb)}</td><td class="${signCls(d.bb)}">${bb100(d)}</td></tr>`,
           )
           .join('')}</tbody></table></div></div>` +
       `<div class="card-box" id="hs-hands-box"><h3>Manos</h3><div id="hs-hands">${handsTable()}</div></div>`;
@@ -527,14 +516,6 @@ export function mountHistory(root: HTMLElement, options: HistoryOptions = {}): H
   const body = $('hs-body');
   body.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
-    const unitBtn = t.closest<HTMLButtonElement>('#hs-unit button');
-    if (unitBtn && !unitBtn.disabled) {
-      unit = unitBtn.dataset['v'] as Unit;
-      for (const b of root.querySelectorAll('#hs-unit button'))
-        b.classList.toggle('active', b === unitBtn);
-      drawChart();
-      return;
-    }
     const byBtn = t.closest<HTMLButtonElement>('#hs-stats-by button');
     if (byBtn) {
       statsBy = byBtn.dataset['v'] as typeof statsBy;

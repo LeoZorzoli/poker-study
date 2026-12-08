@@ -15,52 +15,85 @@ import { loadProgress } from './trainer/progress';
 import { mountTrainer, type TrainerApi } from './trainer/view';
 import { byId, esc } from './ui/dom';
 
-type TabId = 'trainer' | 'ranges' | 'progress' | 'history' | 'bankroll';
+/**
+ * Tres secciones, cada una con un rol:
+ * - **Práctica:** el entrenador, su progreso y los rangos que enseña.
+ * - **Coach:** tus manos reales (el historial importado), con lo que hacés bien y mal.
+ * - **Banca:** la plata, cargada a mano. Coach no trae plata de la sala, solo partidas.
+ */
+type Section = 'practice' | 'coach' | 'bankroll';
+type PracticeView = 'trainer' | 'progress' | 'ranges';
+type TabId = PracticeView | Exclude<Section, 'practice'>;
 
-const TABS: { id: TabId; label: string }[] = [
-  { id: 'trainer', label: 'Entrenador' },
-  { id: 'ranges', label: 'Rangos' },
-  { id: 'progress', label: 'Progreso' },
-  { id: 'history', label: 'Historial' },
+const SECTIONS: { id: Section; label: string }[] = [
+  { id: 'practice', label: 'Práctica' },
+  { id: 'coach', label: 'Coach' },
   { id: 'bankroll', label: 'Banca' },
 ];
+const PRACTICE: { id: PracticeView; label: string }[] = [
+  { id: 'trainer', label: 'Entrenar' },
+  { id: 'progress', label: 'Progreso' },
+  { id: 'ranges', label: 'Rangos' },
+];
+const isPractice = (id: TabId): id is PracticeView => PRACTICE.some((p) => p.id === id);
+const sectionOf = (id: TabId): Section => (isPractice(id) ? 'practice' : id);
 
 const app = byId('app');
 app.innerHTML = `
   <header class="topbar">
     <div class="brand"><span class="brand-suit">♠</span> Poker Study <small>Texas Hold'em No Limit</small></div>
-    <nav class="tabs" role="tablist">
-      ${TABS.map((t, i) => `<button class="tab${i === 0 ? ' active' : ''}" role="tab" data-tab="${t.id}">${t.label}</button>`).join('')}
+    <nav class="tabs" role="tablist" aria-label="Secciones">
+      ${SECTIONS.map((t, i) => `<button class="tab${i === 0 ? ' active' : ''}" role="tab" data-section="${t.id}">${t.label}</button>`).join('')}
     </nav>
   </header>
   <main>
-    ${TABS.map((t, i) => `<section id="tab-${t.id}" class="panel${i === 0 ? ' active' : ''}" role="tabpanel"></section>`).join('')}
+    <section id="sec-practice" class="panel active" role="tabpanel">
+      <nav class="seg subtabs" role="tablist" aria-label="Práctica">
+        ${PRACTICE.map((t, i) => `<button type="button" class="${i === 0 ? 'active' : ''}" role="tab" data-tab="${t.id}">${t.label}</button>`).join('')}
+      </nav>
+      ${PRACTICE.map((t, i) => `<div id="tab-${t.id}" class="subpanel${i === 0 ? ' active' : ''}"></div>`).join('')}
+    </section>
+    <section id="tab-coach" class="panel" role="tabpanel"></section>
+    <section id="tab-bankroll" class="panel" role="tabpanel"></section>
   </main>
   <footer class="foot muted">${buildLabel(__APP_VERSION__, __APP_COMMIT__)}</footer>`;
 
 let active: TabId = 'trainer';
+/** Al volver a Práctica se abre la última vista que usaste ahí. */
+let lastPractice: PracticeView = 'trainer';
 let progress: ProgressView | null = null;
-let history: HistoryView | null = null;
+let coach: HistoryView | null = null;
 let trainerApi: TrainerApi | null = null;
 
 function goTab(id: TabId): void {
   active = id;
+  const section = sectionOf(id);
+  if (isPractice(id)) lastPractice = id;
   for (const b of app.querySelectorAll<HTMLElement>('.tab'))
-    b.classList.toggle('active', b.dataset['tab'] === id);
+    b.classList.toggle('active', b.dataset['section'] === section);
   for (const p of app.querySelectorAll('.panel'))
-    p.classList.toggle('active', p.id === `tab-${id}`);
+    p.classList.toggle('active', p.id === (section === 'practice' ? 'sec-practice' : `tab-${id}`));
+  for (const b of app.querySelectorAll<HTMLElement>('.subtabs button'))
+    b.classList.toggle('active', b.dataset['tab'] === lastPractice);
+  for (const p of app.querySelectorAll('.subpanel'))
+    p.classList.toggle('active', p.id === `tab-${lastPractice}`);
   // Progreso se recalcula al mostrarse: el entrenador sumó respuestas mientras tanto.
   if (id === 'progress') progress?.refresh();
-  // El gráfico del historial se dibuja con el ancho real, que es 0 mientras la pestaña está oculta.
-  if (id === 'history') history?.refresh();
+  // El gráfico de Coach se dibuja con el ancho real, que es 0 mientras la pestaña está oculta.
+  if (id === 'coach') coach?.refresh();
   window.scrollTo({ top: 0 });
 }
 for (const btn of app.querySelectorAll<HTMLButtonElement>('.tab'))
-  btn.addEventListener('click', () => goTab(btn.dataset['tab'] as TabId));
+  btn.addEventListener('click', () => {
+    const section = btn.dataset['section'] as Section;
+    goTab(section === 'practice' ? lastPractice : section);
+  });
+for (const btn of app.querySelectorAll<HTMLButtonElement>('.subtabs button'))
+  btn.addEventListener('click', () => goTab(btn.dataset['tab'] as PracticeView));
 
 mountRanges(byId('tab-ranges'));
 mountBankroll(byId('tab-bankroll'));
-history = mountHistory(byId('tab-history'), {
+coach = mountHistory(byId('tab-coach'), {
   practice: (f) => {
     if (!trainerApi) return;
     trainerApi.practice(f);

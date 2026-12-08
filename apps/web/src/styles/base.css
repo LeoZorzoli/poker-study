@@ -102,6 +102,16 @@ main {
 .panel.active {
   display: block;
 }
+/* Vistas dentro de una sección (Práctica: Entrenar, Progreso, Rangos). */
+.subtabs {
+  margin-bottom: 14px;
+}
+.subpanel {
+  display: none;
+}
+.subpanel.active {
+  display: block;
+}
 
 /* ---------- Controls ---------- */
 .filters {

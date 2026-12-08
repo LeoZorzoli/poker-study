@@ -148,7 +148,7 @@ const RULES: Readonly<Record<Exclude<LeakId, PostflopId>, Rule>> = {
     min: 0.08,
     title: 'Abrís manos que tu rango tira',
     what: 'En {base} manos en que nadie había entrado y tu rango dice tirar, abriste {hit} ({pct}). Sobre todo desde {where}.',
-    how: 'Cuanto antes hablás, más jugadores quedan detrás que pueden tener una mano mejor, y vas a jugar sin posición. Antes de abrir, mirá el rango de tu posición en la pestaña Rangos. Las manos offsuit con kicker débil (K9o, Q8o, J9o, A8o) son las que más cuestan desde las primeras posiciones.',
+    how: 'Cuanto antes hablás, más jugadores quedan detrás que pueden tener una mano mejor, y vas a jugar sin posición. Antes de abrir, mirá el rango de tu posición en Práctica → Rangos. Las manos offsuit con kicker débil (K9o, Q8o, J9o, A8o) son las que más cuestan desde las primeras posiciones.',
   },
   'rfi-tight': {
     spot: 'rfi',

@@ -200,7 +200,7 @@ export function mountProgress(
     const body = $('pr-body');
     if (!stats.ans.length) {
       body.innerHTML = `<div class="placeholder"><h2>Todavía no hay progreso</h2>
-        <p>Jugá manos en el Entrenador: cada decisión se guarda y acá vas a ver tu precisión por calle, mesa y posición, en qué spots fallás más y las manos para repasar.</p>
+        <p>Jugá manos en Entrenar: cada decisión se guarda y acá vas a ver tu precisión por calle, mesa y posición, en qué spots fallás más y las manos para repasar.</p>
         <p><button type="button" class="btn primary" data-go="start">Ir al entrenador</button></p></div>`;
       return;
     }
