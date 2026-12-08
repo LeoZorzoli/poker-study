@@ -1,0 +1,81 @@
+# Historiales de manos
+
+Lee los historiales que descargás de la sala (`.txt` sueltos o el `.zip` de GG) y los convierte en
+manos con un modelo único (`ParsedHand`), sin importar de qué sala vienen. Todo corre en el
+navegador: el historial no sale de tu computadora.
+
+```ts
+import { newRegistry, parseHistory, readHistoryFiles, heroNetBb } from './history';
+
+const files = await readHistoryFiles([{ name: 'GG.zip', bytes }]); // abre zips, lee .txt
+const registry = newRegistry(); // sal + tabla de rivales: se guarda por usuario
+const { hands, errors, skipped } = await parseHistory(files[0].text, { registry });
+```
+
+## Salas
+
+| Sala | Estado | Cómo se probó |
+|---|---|---|
+| GGPoker (y sus skins) | ✅ | Manos inventadas con el formato de GG (`fixtures/ggpoker.txt`), y en local con 1294 manos reales que no están en el repo |
+| PokerStars (también Zoom) | ✅ | Manos escritas a mano con el formato de Stars (`fixtures/pokerstars.txt`) |
+| 888poker, Winamax, partypoker, iPoker, Ignition | Se reconocen y se avisa que todavía no se leen | — |
+
+GG, Stars y muchas otras salas escriben el historial con el mismo formato de texto: asientos,
+`Nombre: acción`, `*** FLOP ***`, `*** SUMMARY ***`. Solo cambia el encabezado de cada mano. Por eso:
+
+- `sites.ts` tiene un **dialecto** por sala, que reconoce y lee su encabezado (id, fecha, ciegas,
+  ante, moneda, o "esta mano es de un torneo / de Omaha: saltear").
+- `parse.ts` lee el cuerpo de todas igual.
+
+**Para sumar una sala de esta familia:** agregar su dialecto en `sites.ts` y un fixture en
+`fixtures/<sala>.txt`. Las salas con otro formato (888, Winamax, iPoker en XML) necesitan su propio
+parser, que devuelva el mismo `ParsedHand`.
+
+Por ahora solo se analiza **Hold'em No Limit de cash**. Los torneos y otros juegos se cuentan en
+`skipped`, con el motivo.
+
+## Qué garantiza
+
+- **Ningún nick sale del parser** ([ADR 0004](../../../../docs/adr/0004-anonimizacion-de-rivales.md)):
+  - Vos sos `Hero` y cada rival es `Villano-<posición>`, con un número fijo para reconocerlo entre
+    manos (`Villano-UTG #12`). El número sale de `SHA-256(sal + nick)` en una tabla local, que no
+    guarda el nick.
+  - Los errores dicen el número de mano y el motivo, nunca el texto de la línea.
+  - En el texto anonimizado (`keepText`), el chat y cualquier línea con un nick suelto se descartan.
+- **Una mano rota no frena las demás:** va a `errors` con su motivo y se sigue con la próxima.
+- **Montos en centavos**, como en la banca: sin errores de punto flotante en pozos y resultados.
+- **Los números cierran:** `verify.ts` chequea en cada mano que lo apostado dé el pozo, que el pozo dé
+  lo cobrado más el rake, y que las posiciones coincidan con las que marca la sala en el resumen.
+
+## Posiciones
+
+Se nombran por cuántos jugadores quedan por hablar, que es lo que importa para comparar con los
+rangos. Con la mesa llena coinciden con los nombres del motor. Con menos jugadores se usan los
+últimos nombres de la lista de la mesa:
+
+| Mesa | Jugadores | Posiciones |
+|---|---|---|
+| 6-max | 6 | UTG, HJ, CO, BTN, SB, BB |
+| 6-max | 5 | HJ, CO, BTN, SB, BB |
+| 9-max | 6 | LJ, HJ, CO, BTN, SB, BB |
+| cualquiera | 2 | SB (es el botón), BB |
+
+## Resultado de cada mano
+
+`netResult(hand, seat)` = lo que cobró − lo que puso (ante, ciegas y apuestas, menos lo que le
+devolvieron) + el EV Cashout de GG (cobrado − pagado). El EV Cashout es plata de afuera del pozo: el
+pozo se reparte igual, y el seguro se suma o se resta aparte.
+
+## Historiales reales
+
+Tus historiales **no entran al repo, ni anonimizados**. Dejalos en `.hist/`, en la raíz, que está en
+`.gitignore`:
+
+```bash
+npm run history -w @poker-study/web -- check ../../.hist   # lee todo y corre los chequeos
+npm test                                                   # incluye .hist si existe (en CI se saltea)
+```
+
+Los fixtures del repo (`fixtures/`) son manos inventadas con el formato de cada sala, con los montos
+cuadrados a mano. El test de CI falla si alguno trae un nombre que no sea `Hero` o
+`Villano-<posición>`.

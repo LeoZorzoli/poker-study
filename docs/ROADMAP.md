@@ -20,10 +20,10 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho
 | 1.4 | `feat/banca` | Registro de banca (sesiones de cash y torneos, depósitos y retiros, agrupados por día), indicadores, gráficos y export/import | ✅ |
 | 1.5 | `feat/progreso` | Estadísticas del entrenador y repaso de errores | ✅ |
 
-## Sección 2 — Historiales de GGPoker (sin LLM) → `v0.3.0`
+## Sección 2 — Historiales de manos (sin LLM) → `v0.3.0`
 | # | Rama | Hito | Estado |
 |---|---|---|---|
-| 2.1 | `feat/parser-ggpoker` | Parser de historiales de GG (.txt y .zip), nicks rivales reemplazados por alias ([ADR 0004](adr/0004-anonimizacion-de-rivales.md)), fixtures reales anonimizados y test de CI que lo verifica | ⬜ |
+| 2.1 | `feat/parser-historiales` | Parser de historiales multi-sala (GGPoker y PokerStars; .txt y .zip), nicks rivales reemplazados por alias ([ADR 0004](adr/0004-anonimizacion-de-rivales.md)), fixtures inventados con el formato de cada sala y test de CI que verifica la anonimización | 🟨 |
 | 2.2 | `feat/estadisticas-jugador` | VPIP, PFR, 3bet, WTSD, bb/100 por posición y por stake | ⬜ |
 | 2.3 | `feat/detector-leaks` | Reglas de detección de errores y explicaciones de plantilla | ⬜ |
 | 2.4 | `feat/pestana-coach` | Pestaña Coach: subir historial, reporte y replayer de los spots | ⬜ |

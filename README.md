@@ -6,7 +6,7 @@ Plataforma de estudio de **Texas Hold'em No Limit** en español:
 - Tablas de rangos por posición, con mini mesa y quiz.
 - Progreso del entrenador: precisión por calle, mesa y posición, dónde más fallás y repaso de errores.
 - Registro de banca: sesiones de cash y torneos por día, indicadores por modalidad y tamaño de mesa, y gráficos.
-- **Coach con IA que corre en tu navegador** y analiza tus historiales de GGPoker sin que tus manos salgan de tu computadora.
+- **Coach con IA que corre en tu navegador** y analiza tus historiales (GGPoker, PokerStars) sin que tus manos salgan de tu computadora.
 
 > 🚧 En construcción. El plan completo está en [`docs/ROADMAP.md`](docs/ROADMAP.md) y la arquitectura en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 

@@ -21,7 +21,7 @@ flowchart LR
         direction TB
         UI["UI<br/>Entrenador · Rangos · Banca · Coach"]
         subgraph CORE["Núcleo determinístico (JS)"]
-            PARSER["Parser GGPoker<br/>(.txt / .zip)"]
+            PARSER["Parser de historiales<br/>(GG, Stars · .txt / .zip)"]
             ENGINE["Motor<br/>evaluador · equidad · rangos"]
             STATS["Estadísticas<br/>VPIP · PFR · 3bet · bb/100"]
             LEAKS["Detector de leaks<br/>(reglas)"]
@@ -68,7 +68,7 @@ flowchart LR
 | Base de datos | Servidor | PostgreSQL | Usuarios, datos sincronizados, eventos de telemetría |
 | Evals | Local / CI | Python + `llama.cpp` | Medir la calidad del coach con los mismos modelos |
 
-## 3. Flujo principal: analizar una sesión de GGPoker
+## 3. Flujo principal: analizar una sesión (GGPoker u otra sala)
 
 ```mermaid
 sequenceDiagram
@@ -330,7 +330,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    GS["Set dorado<br/>3000 manos generadas<br/>+ manos reales anonimizadas"] --> RUN["Runner de evals (Python)<br/>mismo modelo cuantizado vía llama.cpp"]
+    GS["Set dorado<br/>3000 manos generadas<br/>+ manos inventadas de historial"] --> RUN["Runner de evals (Python)<br/>mismo modelo cuantizado vía llama.cpp"]
     RUN --> M1["Exactitud de la acción<br/>vs. el motor"]
     RUN --> M2["JSON válido al primer intento"]
     RUN --> M3["Alucinaciones numéricas<br/>(números que no vinieron de una tool)"]

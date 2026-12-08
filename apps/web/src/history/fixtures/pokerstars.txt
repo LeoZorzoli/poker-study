@@ -1,0 +1,125 @@
+Manos escritas a mano con el formato de historial de PokerStars: no son manos reales.
+Cubren lo que no aparece en los historiales de GG: un jugador sentado afuera, chat,
+"posts small & big blinds", "doesn't show hand", "SHOW DOWN", pozo lateral, Zoom, y un torneo
+y un Omaha que se tienen que saltear. Las líneas antes de la primera mano se ignoran.
+
+PokerStars Hand #250000000001:  Hold'em No Limit ($0.05/$0.10 USD) - 2026/12/01 19:15:03 ET
+Table 'Aludra II' 6-max Seat #3 is the button
+Seat 1: Villano-HJ #1 ($10.42 in chips)
+Seat 2: Villano-CO #2 ($9.85 in chips)
+Seat 3: Hero ($10 in chips)
+Seat 4: Villano-SB #3 ($4.10 in chips)
+Seat 5: Villano-BB #4 ($12.30 in chips)
+Seat 6: Villano-UTG #5 ($10 in chips) is sitting out
+Villano-SB #3: posts small blind $0.05
+Villano-BB #4: posts big blind $0.10
+*** HOLE CARDS ***
+Dealt to Hero [Ah Qh]
+Villano-HJ #1: folds
+Villano-CO #2: raises $0.20 to $0.30
+Hero: raises $0.70 to $1
+Villano-SB #3: raises $3.10 to $4.10 and is all-in
+Villano-BB #4: folds
+Villano-CO #2: folds
+Hero: calls $3.10
+*** FLOP *** [Qs 7d 2c]
+*** TURN *** [Qs 7d 2c] [5h]
+*** RIVER *** [Qs 7d 2c 5h] [Kd]
+*** SHOW DOWN ***
+Villano-SB #3: shows [Kh Ks] (three of a kind, Kings)
+Hero: shows [Ah Qh] (a pair of Queens)
+Villano-SB #3 collected $8.18 from pot
+*** SUMMARY ***
+Total pot $8.60 | Rake $0.42
+Board [Qs 7d 2c 5h Kd]
+Seat 1: Villano-HJ #1 folded before Flop (didn't bet)
+Seat 2: Villano-CO #2 folded before Flop
+Seat 3: Hero (button) showed [Ah Qh] and lost with a pair of Queens
+Seat 4: Villano-SB #3 (small blind) showed [Kh Ks] and won ($8.18) with three of a kind, Kings
+Seat 5: Villano-BB #4 (big blind) folded before Flop
+
+
+
+PokerStars Zoom Hand #250000000002:  Hold'em No Limit ($0.05/$0.10) - 2026/12/01 19:20:41 ET
+Table 'Aludra II' 6-max Seat #1 is the button
+Seat 1: Villano-BTN #1 ($10.12 in chips)
+Seat 2: Villano-SB #6 ($9.55 in chips)
+Seat 3: Villano-BB #4 ($12.20 in chips)
+Seat 4: Hero ($5.40 in chips)
+Seat 5: Villano-CO #2 ($7.65 in chips)
+Villano-SB #6: posts small blind $0.05
+Villano-BB #4: posts big blind $0.10
+Hero: posts small & big blinds $0.15
+*** HOLE CARDS ***
+Dealt to Hero [9c 9d]
+Hero: raises $0.30 to $0.40
+Villano-CO #2: calls $0.40
+Villano-BTN #1 said, "nh"
+Villano-BTN #1: folds
+Villano-SB #6: folds
+Villano-BB #4: folds
+*** FLOP *** [9h 4s 4c]
+Hero: checks
+Villano-CO #2: bets $0.55
+Hero: raises $1.20 to $1.75
+Villano-CO #2: calls $1.20
+*** TURN *** [9h 4s 4c] [Jd]
+Hero: bets $3.20 and is all-in
+Villano-CO #2: folds
+Uncalled bet ($3.20) returned to Hero
+Hero collected $4.28 from pot
+Hero: doesn't show hand
+*** SUMMARY ***
+Total pot $4.50 | Rake $0.22
+Board [9h 4s 4c Jd]
+Seat 1: Villano-BTN #1 (button) folded before Flop (didn't bet)
+Seat 2: Villano-SB #6 (small blind) folded before Flop
+Seat 3: Villano-BB #4 (big blind) folded before Flop
+Seat 4: Hero collected ($4.28)
+Seat 5: Villano-CO #2 folded on the Turn
+
+
+
+PokerStars Hand #250000000003: Tournament #3900000000, $1.00+$0.10 USD Hold'em No Limit - Level I (10/20) - 2026/12/01 20:00:00 ET
+Table '3900000000 1' 9-max Seat #1 is the button
+Seat 1: Hero (1500 in chips)
+Seat 2: Villano-SB #7 (1500 in chips)
+Seat 3: Villano-BB #8 (1500 in chips)
+
+
+
+PokerStars Hand #250000000004:  Omaha Pot Limit ($0.05/$0.10 USD) - 2026/12/01 20:05:00 ET
+Table 'Aludra II' 6-max Seat #1 is the button
+Seat 1: Hero ($10 in chips)
+Seat 2: Villano-SB #3 ($10 in chips)
+
+
+
+PokerStars Hand #250000000005:  Hold'em No Limit ($0.05/$0.10 USD) - 2026/12/01 20:10:00 ET
+Table 'Aludra II' 6-max Seat #1 is the button
+Seat 1: Hero ($10 in chips)
+Seat 2: Villano-SB #3 ($2 in chips)
+Seat 3: Villano-BB #4 ($6 in chips)
+Villano-SB #3: posts small blind $0.05
+Villano-BB #4: posts big blind $0.10
+*** HOLE CARDS ***
+Dealt to Hero [Ac Ad]
+Hero: raises $0.20 to $0.30
+Villano-SB #3: raises $1.70 to $2 and is all-in
+Villano-BB #4: raises $4 to $6 and is all-in
+Hero: calls $5.70
+*** FLOP *** [2h 7c Td]
+*** TURN *** [2h 7c Td] [3s]
+*** RIVER *** [2h 7c Td 3s] [Qh]
+*** SHOW DOWN ***
+Villano-BB #4: shows [Kd Kh] (a pair of Kings)
+Hero: shows [Ac Ad] (a pair of Aces)
+Hero collected $7.70 from side pot
+Villano-SB #3: shows [Qs Qc] (three of a kind, Queens)
+Villano-SB #3 collected $5.70 from main pot
+*** SUMMARY ***
+Total pot $14 Main pot $5.70. Side pot $7.70. | Rake $0.60
+Board [2h 7c Td 3s Qh]
+Seat 1: Hero (button) showed [Ac Ad] and won ($7.70) with a pair of Aces
+Seat 2: Villano-SB #3 (small blind) showed [Qs Qc] and won ($5.70) with three of a kind, Queens
+Seat 3: Villano-BB #4 (big blind) showed [Kd Kh] and lost with a pair of Kings

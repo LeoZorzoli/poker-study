@@ -1,0 +1,298 @@
+Manos inventadas con el formato de historial de GGPoker: no son manos reales de nadie.
+Cubren los casos del formato que aparecen en los historiales de GG: 6-max y 9-max con ante,
+mesa incompleta, heads-up, run it twice (desde el flop y desde el turn), EV Cashout (el que
+paga el seguro y el que lo cobra), ciega perdida, BB extra al volver a la mesa, time bank card,
+all-in y apuesta devuelta. Las líneas antes de la primera mano se ignoran.
+
+Poker Hand #HD000001: Hold'em No Limit ($0.1/$0.25) - 2026/12/01 20:00:00
+Table 'NLHRed1' 6-max Seat #1 is the button
+Seat 1: Villano-BTN #1 ($25 in chips)
+Seat 2: Villano-SB #2 ($31.2 in chips)
+Seat 3: Villano-BB #3 ($18.4 in chips)
+Seat 4: Villano-UTG #4 ($25 in chips)
+Seat 5: Villano-HJ #5 ($40.05 in chips)
+Seat 6: Hero ($25 in chips)
+Villano-SB #2: posts small blind $0.1
+Villano-BB #3: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to Villano-BTN #1
+Dealt to Villano-SB #2
+Dealt to Villano-BB #3
+Dealt to Villano-UTG #4
+Dealt to Villano-HJ #5
+Dealt to Hero [Ad Qc]
+Villano-UTG #4: folds
+Villano-HJ #5: folds
+Hero: raises $0.5 to $0.75
+Villano-BTN #1: folds
+Villano-SB #2: folds
+Villano-BB #3: calls $0.5
+*** FLOP *** [Ah 7c 2d]
+Villano-BB #3: checks
+Hero: bets $0.6
+Villano-BB #3: folds
+Uncalled bet ($0.6) returned to Hero
+*** SHOWDOWN ***
+Hero collected $1.52 from pot
+*** SUMMARY ***
+Total pot $1.6 | Rake $0.08 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [Ah 7c 2d]
+Seat 1: Villano-BTN #1 (button) folded before Flop (didn't bet)
+Seat 2: Villano-SB #2 (small blind) folded before Flop
+Seat 3: Villano-BB #3 (big blind) folded on the Flop
+Seat 4: Villano-UTG #4 folded before Flop (didn't bet)
+Seat 5: Villano-HJ #5 folded before Flop (didn't bet)
+Seat 6: Hero collected ($1.52)
+
+
+Poker Hand #HD000002: Hold'em No Limit ($0.1/$0.25($0.05)) - 2026/12/01 20:05:00
+Table 'NLHARed1' 9-max Seat #3 is the button
+Seat 1: Villano-CO #6 ($8 in chips)
+Seat 3: Villano-BTN #7 ($22.5 in chips)
+Seat 5: Villano-SB #8 ($25 in chips)
+Seat 7: Villano-BB #9 ($14.1 in chips)
+Seat 8: Hero ($10 in chips)
+Villano-SB #8: posts the ante $0.05
+Hero: posts the ante $0.05
+Villano-CO #6: posts the ante $0.05
+Villano-BTN #7: posts the ante $0.05
+Villano-BB #9: posts the ante $0.05
+Villano-SB #8: posts small blind $0.1
+Villano-BB #9: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to Villano-CO #6
+Dealt to Villano-BTN #7
+Dealt to Villano-SB #8
+Dealt to Villano-BB #9
+Dealt to Hero [Qh Qd]
+Hero: raises $0.5 to $0.75
+Villano-CO #6: raises $7.2 to $7.95 and is all-in
+Villano-BTN #7: folds
+Villano-SB #8: folds
+Villano-BB #9: folds
+Hero: calls $7.2
+Hero: shows [Qh Qd]
+Villano-CO #6: shows [Ac Kc]
+*** FIRST FLOP *** [2s 8d Jc]
+*** FIRST TURN *** [2s 8d Jc] [5h]
+*** FIRST RIVER *** [2s 8d Jc 5h] [Kd]
+*** SECOND FLOP *** [3c 9h Qs]
+*** SECOND TURN *** [3c 9h Qs] [4d]
+*** SECOND RIVER *** [3c 9h Qs 4d] [Ah]
+*** FIRST SHOWDOWN ***
+Villano-CO #6 collected $7.73 from pot
+*** SECOND SHOWDOWN ***
+Hero collected $7.72 from pot
+*** SUMMARY ***
+Total pot $16.5 | Rake $0.8 | Jackpot $0.25 | Bingo $0 | Fortune $0 | Tax $0
+Hand was run two times
+FIRST Board [2s 8d Jc 5h Kd]
+SECOND Board [3c 9h Qs 4d Ah]
+Seat 1: Villano-CO #6 showed [Ac Kc] and won ($7.73) with a pair of Kings, and lost with a pair of Aces
+Seat 3: Villano-BTN #7 (button) folded before Flop (didn't bet)
+Seat 5: Villano-SB #8 (small blind) folded before Flop
+Seat 7: Villano-BB #9 (big blind) folded before Flop
+Seat 8: Hero showed [Qh Qd] and lost with a pair of Queens, and won ($7.72) with three of a kind, Queens
+
+
+Poker Hand #HD000003: Hold'em No Limit ($0.1/$0.25) - 2026/12/01 20:10:00
+Table 'NLHRed1' 6-max Seat #2 is the button
+Seat 1: Villano-CO #1 ($25 in chips)
+Seat 2: Hero ($10 in chips)
+Seat 3: Villano-SB #3 ($18 in chips)
+Seat 4: Villano-BB #10 ($6 in chips)
+Seat 5: Villano-UTG #4 ($25 in chips)
+Seat 6: Villano-HJ #5 ($40.05 in chips)
+Villano-SB #3: posts small blind $0.1
+Villano-BB #10: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to Villano-CO #1
+Dealt to Hero [As Ks]
+Dealt to Villano-SB #3
+Dealt to Villano-BB #10
+Dealt to Villano-UTG #4
+Dealt to Villano-HJ #5
+Villano-UTG #4: folds
+Villano-HJ #5: folds
+Villano-CO #1: folds
+Hero: raises $0.4 to $0.65
+Villano-SB #3: folds
+Villano-BB #10: calls $0.4
+*** FLOP *** [Ts 6s 2h]
+Villano-BB #10: checks
+Hero: bets $0.8
+Villano-BB #10: raises $4.55 to $5.35 and is all-in
+Hero: calls $4.55
+Villano-BB #10: shows [Th Tc] (three of a kind, Tens)
+Hero: shows [As Ks] (Ace high)
+Villano-BB #10: Chooses to EV Cashout
+*** TURN *** [Ts 6s 2h] [3d]
+Villano-BB #10: Pays Cashout Risk ($0.4)
+Villano-BB #10: Chooses to EV Cashout
+*** RIVER *** [Ts 6s 2h 3d] [9c]
+Villano-BB #10: Pays Cashout Risk ($0.45)
+*** SHOWDOWN ***
+Villano-BB #10 collected $11.25 from pot
+*** SUMMARY ***
+Total pot $12.1 | Rake $0.6 | Jackpot $0.25 | Bingo $0 | Fortune $0 | Tax $0
+Board [Ts 6s 2h 3d 9c]
+Seat 1: Villano-CO #1 folded before Flop (didn't bet)
+Seat 2: Hero (button) showed [As Ks] and lost with Ace high
+Seat 3: Villano-SB #3 (small blind) folded before Flop
+Seat 4: Villano-BB #10 (big blind) showed [Th Tc] and won ($11.25) with three of a kind, Tens, Cashout Risk ($0.85)
+Seat 5: Villano-UTG #4 folded before Flop (didn't bet)
+Seat 6: Villano-HJ #5 folded before Flop (didn't bet)
+
+
+Poker Hand #HD000004: Hold'em No Limit ($0.1/$0.25) - 2026/12/01 20:15:00
+Table 'NLHRed2' 6-max Seat #5 is the button
+Seat 1: Villano-BB #11 ($25 in chips)
+Seat 2: Villano-HJ #12 ($9 in chips)
+Seat 3: Villano-CO #13 ($30.6 in chips)
+Seat 5: Villano-BTN #14 ($25 in chips)
+Seat 6: Hero ($12 in chips)
+Hero: posts small blind $0.1
+Villano-BB #11: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to Villano-BB #11
+Dealt to Villano-HJ #12
+Dealt to Villano-CO #13
+Dealt to Villano-BTN #14
+Dealt to Hero [9h 9s]
+Villano-HJ #12: raises $0.35 to $0.6
+Villano-CO #13: folds
+Villano-BTN #14: folds
+Hero: calls $0.5
+Villano-BB #11: folds
+*** FLOP *** [Kh 9d 4c]
+Hero: checks
+Villano-HJ #12: bets $0.8
+Hero: raises $2 to $2.8
+Villano-HJ #12: raises $5.6 to $8.4 and is all-in
+Hero: calls $5.6
+Hero: shows [9h 9s] (three of a kind, Nines)
+Villano-HJ #12: shows [Kd Kc] (three of a kind, Kings)
+Villano-HJ #12: Chooses to EV Cashout
+*** TURN *** [Kh 9d 4c] [2s]
+*** RIVER *** [Kh 9d 4c 2s] [9c]
+Villano-HJ #12: Receives Cashout ($15.9)
+*** SHOWDOWN ***
+Hero collected $17.09 from pot
+*** SUMMARY ***
+Total pot $18.25 | Rake $0.91 | Jackpot $0.25 | Bingo $0 | Fortune $0 | Tax $0
+Board [Kh 9d 4c 2s 9c]
+Seat 1: Villano-BB #11 (big blind) folded before Flop
+Seat 2: Villano-HJ #12 showed [Kd Kc] and lost with a full house, Kings full of Nines, EV Cashout ($15.9)
+Seat 3: Villano-CO #13 folded before Flop (didn't bet)
+Seat 5: Villano-BTN #14 (button) folded before Flop (didn't bet)
+Seat 6: Hero (small blind) showed [9h 9s] and won ($17.09) with four of a kind, Nines
+
+
+Poker Hand #HD000005: Hold'em No Limit ($0.1/$0.25($0.05)) - 2026/12/01 20:20:00
+Table 'NLHARed2' 9-max Seat #9 is the button
+Seat 1: Villano-SB #15 ($25 in chips)
+Seat 2: Hero ($20 in chips)
+Seat 4: Villano-HJ #16 ($12.4 in chips)
+Seat 6: Villano-CO #17 ($25 in chips)
+Seat 9: Villano-BTN #18 ($33.3 in chips)
+Villano-SB #15: posts the ante $0.05
+Hero: posts the ante $0.05
+Villano-HJ #16: posts the ante $0.05
+Villano-CO #17: posts the ante $0.05
+Villano-BTN #18: posts the ante $0.05
+Villano-SB #15: posts small blind $0.1
+Hero: posts big blind $0.25
+Villano-CO #17: posts missed blind $0.1
+Villano-CO #17: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to Villano-SB #15
+Dealt to Hero [Ac 8c]
+Dealt to Villano-HJ #16
+Dealt to Villano-CO #17
+Dealt to Villano-BTN #18
+Villano-HJ #16: folds
+Villano-CO #17: raises $0.75 to $1
+Villano-BTN #18: folds
+Villano-SB #15: folds
+Hero: raises $2.5 to $3.5
+Villano-CO #17: folds
+Uncalled bet ($2.5) returned to Hero
+*** SHOWDOWN ***
+Hero collected $2.45 from pot
+*** SUMMARY ***
+Total pot $2.45 | Rake $0 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Seat 1: Villano-SB #15 (small blind) folded before Flop
+Seat 2: Hero (big blind) collected ($2.45)
+Seat 4: Villano-HJ #16 received ($0.1) from time bank card, folded before Flop
+Seat 6: Villano-CO #17 folded before Flop
+Seat 9: Villano-BTN #18 (button) folded before Flop (didn't bet)
+
+
+Poker Hand #HD000006: Hold'em No Limit ($0.1/$0.25) - 2026/12/01 20:25:00
+Table 'NLHRed3' 6-max Seat #5 is the button
+Seat 3: Hero ($25 in chips)
+Seat 5: Villano-SB #19 ($21.8 in chips)
+Villano-SB #19: posts small blind $0.1
+Hero: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to Hero [Qc Jh]
+Dealt to Villano-SB #19
+Villano-SB #19: raises $0.4 to $0.65
+Hero: calls $0.4
+*** FLOP *** [Qd 8h 3s]
+Hero: checks
+Villano-SB #19: bets $0.5
+Hero: calls $0.5
+*** TURN *** [Qd 8h 3s] [7c]
+Hero: checks
+Villano-SB #19: checks
+*** RIVER *** [Qd 8h 3s 7c] [2d]
+Hero: bets $1.2
+Villano-SB #19: calls $1.2
+Hero: shows [Qc Jh] (a pair of Queens)
+Villano-SB #19: shows [Ts 9s] (Queen high)
+*** SHOWDOWN ***
+Hero collected $4.47 from pot
+*** SUMMARY ***
+Total pot $4.7 | Rake $0.23 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [Qd 8h 3s 7c 2d]
+Seat 3: Hero (big blind) showed [Qc Jh] and won ($4.47) with a pair of Queens
+Seat 5: Villano-SB #19 (small blind) showed [Ts 9s] and lost with Queen high
+
+
+Poker Hand #HD000007: Hold'em No Limit ($0.1/$0.25) - 2026/12/01 20:30:00
+Table 'NLHRed3' 6-max Seat #4 is the button
+Seat 1: Villano-SB #20 ($5 in chips)
+Seat 2: Villano-BB #21 ($25 in chips)
+Seat 4: Hero ($5 in chips)
+Villano-SB #20: posts small blind $0.1
+Villano-BB #21: posts big blind $0.25
+*** HOLE CARDS ***
+Dealt to Villano-SB #20
+Dealt to Villano-BB #21
+Dealt to Hero [Ah Jh]
+Hero: raises $0.35 to $0.6
+Villano-SB #20: folds
+Villano-BB #21: calls $0.35
+*** FIRST FLOP *** [Jd Ts 4h]
+Villano-BB #21: checks
+Hero: bets $4.4 and is all-in
+Villano-BB #21: calls $4.4
+Villano-BB #21: shows [Js 9s] (a pair of Jacks)
+Hero: shows [Ah Jh] (a pair of Jacks)
+*** FIRST TURN *** [Jd Ts 4h] [2c]
+*** FIRST RIVER *** [Jd Ts 4h 2c] [7d]
+*** SECOND TURN *** [Jd Ts 4h] [8s]
+*** SECOND RIVER *** [Jd Ts 4h 8s] [Qc]
+*** FIRST SHOWDOWN ***
+Hero collected $4.68 from pot
+*** SECOND SHOWDOWN ***
+Villano-BB #21 collected $4.67 from pot
+*** SUMMARY ***
+Total pot $10.1 | Rake $0.5 | Jackpot $0.25 | Bingo $0 | Fortune $0 | Tax $0
+Hand was run two times
+FIRST Board [Jd Ts 4h 2c 7d]
+SECOND Board [8s Qc]
+Seat 1: Villano-SB #20 (small blind) folded before Flop
+Seat 2: Villano-BB #21 (big blind) showed [Js 9s] and lost with a pair of Jacks, and won ($4.67) with a straight, Queen to Eight
+Seat 4: Hero (button) showed [Ah Jh] and won ($4.68) with a pair of Jacks, and lost with a pair of Jacks
