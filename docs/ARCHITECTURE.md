@@ -347,12 +347,14 @@ flowchart LR
 
 | Carpeta | Módulo | Sus datos |
 |---|---|---|
-| `practice/` (`trainer/`, `progress/`, `ranges/`) | Práctica: entrenador, progreso y rangos | Tus respuestas al entrenador (`localStorage`) |
+| `practice/` (`trainer/`, `progress/`, `ranges/`) | Práctica: entrenador, progreso (con su diagnóstico) y rangos | Tus respuestas al entrenador, con lo que elegiste en cada decisión (`localStorage`) |
 | `coach/` | Coach: historial importado, estadísticas, dónde mejorar | Tus manos reales, anonimizadas (IndexedDB), sin plata |
 | `bankroll/` | Banca | Tu plata, cargada a mano (`localStorage`) |
 | `engine/`, `ui/`, `lib/` | Compartido | — |
 
 Ningún módulo importa a otro (lo verifica `src/modules.test.ts`). Solo `main.ts` los conecta: por ejemplo, "Practicar" desde Coach llama al entrenador por una función que le pasa `main.ts`.
+
+Coach y Práctica tienen cada uno su diagnóstico ("Dónde mejorar"), con modelos distintos: Coach juzga tus manos reales contra los rangos (`coach/leaks.ts`) y Práctica juzga tus respuestas al entrenador (`practice/progress/diagnosis.ts`). Lo que comparten es cómo se ve: el resumen, el detalle en un modal y sus estilos están en `ui/diagnosis.ts` y `styles/diagnosis.css`.
 
 ### 9.2 Objetivo
 
