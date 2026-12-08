@@ -1,0 +1,122 @@
+/* Diagnóstico ("Dónde mejorar"): lo usan Coach y Práctica → Progreso. */
+.dx-box > p {
+  margin: 2px 0 8px;
+}
+.dx-item {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+}
+.dx-item.strong {
+  border-left-color: var(--bad);
+}
+.dx-item p {
+  margin: 6px 0;
+}
+.dx-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.dx-head h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+.dx-sev {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+.dx-item.strong .dx-sev {
+  color: var(--bad);
+}
+.dx-how {
+  color: var(--text);
+}
+.dx-item code {
+  font-size: 0.8rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg);
+}
+.dx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.dx-good-title {
+  margin: 14px 0 4px;
+}
+.dx-item.good,
+.dx-line.good {
+  border-left-color: var(--good);
+}
+.dx-item.good .dx-sev,
+.dx-line.good .dx-sev {
+  color: var(--good);
+}
+
+/* Dónde mejorar: resumen y modal */
+.dx-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.dx-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 4px 10px;
+  border-left: 3px solid var(--accent);
+}
+.dx-line.strong {
+  border-left-color: var(--bad);
+}
+.dx-line .dx-sev {
+  min-width: 78px;
+}
+.dx-line.strong .dx-sev {
+  color: var(--bad);
+}
+.dx-name {
+  flex: 1;
+}
+.dx-dialog {
+  width: min(860px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+}
+.dx-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.dx-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+.dx-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.dx-dialog-head h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.dx-dialog-body {
+  overflow-y: auto;
+  padding: 12px 18px 16px;
+}

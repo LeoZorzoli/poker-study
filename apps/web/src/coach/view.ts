@@ -5,6 +5,15 @@
  */
 import { ALL_POSITIONS, cardStr, type Position } from '../engine';
 import { formatDate } from '../ui/dates';
+import {
+  bindDxDialog,
+  dxArticle,
+  dxDialog,
+  dxGoodTitle,
+  dxLine,
+  dxList,
+  openDxDialog,
+} from '../ui/diagnosis';
 import { byId, cardsInline, esc } from '../ui/dom';
 import { describeHand } from './describe';
 import { findLeaks, type Leak, type LeakReport, type Strength } from './leaks';
@@ -40,11 +49,7 @@ const TEMPLATE = `
   </div>
   <div class="notice hidden" id="hs-notice" role="status"></div>
   <div id="hs-body"></div>
-  <dialog class="hs-dialog" id="hs-leaks-dialog" aria-labelledby="hs-leaks-title">
-    <div class="hs-dialog-head"><h2 id="hs-leaks-title">Dónde mejorar</h2>
-      <button type="button" class="btn ghost" data-close aria-label="Cerrar">✕</button></div>
-    <div class="hs-dialog-body" id="hs-leaks-detail"></div>
-  </dialog>`;
+  ${dxDialog('hs-leaks', 'Dónde mejorar')}`;
 
 const signCls = (x: number) => (x > 0 ? 'pos-num' : x < 0 ? 'neg-num' : '');
 
@@ -312,7 +317,7 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
     const tables = new Set(rows.map((r) => r.hand.table.name)).size;
     body.innerHTML =
       `<p class="hs-meta muted small"><b>${rows.length.toLocaleString('es-AR')}</b> manos · ${days.length} día${days.length === 1 ? '' : 's'} · ${tables} mesa${tables === 1 ? '' : 's'}</p>` +
-      `<div class="card-box hs-leaks">${leaksBox()}</div>` +
+      `<div class="card-box dx-box">${leaksBox()}</div>` +
       `<div class="card-box" id="hs-stats">${statsBox()}</div>` +
       `<div class="card-box"><h3>Sesiones</h3><div class="table-scroll"><table class="data-table hs-sessions">
         <thead><tr><th class="l">Día</th><th class="l">Horario</th><th>Mesas</th><th class="l">Stakes</th><th>Manos</th><th>Resultado (bb)</th></tr></thead>
@@ -333,15 +338,6 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
     report = findLeaks(rows);
     const r = report;
     const pct = r.checked ? Math.round((r.matched / r.checked) * 100) : 0;
-    const line = (l: Leak) =>
-      `<li class="hs-leak-line ${l.severity}">
-        <span class="hs-sev">${l.severity === 'strong' ? 'Importante' : 'A mejorar'}</span>
-        <span class="hs-leak-name">${esc(l.title)}</span>
-        <span class="muted small">${l.hits} de ${l.base}</span></li>`;
-    const goodLine = (g: Strength) =>
-      `<li class="hs-leak-line good"><span class="hs-sev">Bien</span>
-        <span class="hs-leak-name">${esc(g.title)}</span>
-        <span class="muted small">${esc(g.value)}</span></li>`;
     return `<div class="chart-head"><h3>Dónde mejorar</h3>
         <button type="button" class="btn primary" data-leak-open>Ver detalle y cómo mejorar</button></div>
       <p class="small muted">${
@@ -351,31 +347,27 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
       }</p>
       ${
         r.leaks.length || r.good.length
-          ? `<ul class="hs-leak-list">${r.leaks.map(line).join('')}${r.good.map(goodLine).join('')}</ul>`
+          ? dxList([
+              ...r.leaks.map((l) => dxLine(l.severity, l.title, `${l.hits} de ${l.base}`)),
+              ...r.good.map((g) => dxLine('good', g.title, g.value)),
+            ])
           : '<p class="muted small">Todavía hay pocas manos para decir algo.</p>'
       }`;
   }
 
   function openLeaks(): void {
     if (!report) return;
-    $('hs-leaks-detail').innerHTML = leaksDetail(report);
-    const dialog = $<HTMLDialogElement>('hs-leaks-dialog');
-    if (!dialog.open) dialog.showModal();
-    $('hs-leaks-detail').scrollTop = 0;
+    openDxDialog(
+      $<HTMLDialogElement>('hs-leaks-dialog'),
+      $('hs-leaks-detail'),
+      leaksDetail(report),
+    );
   }
 
   // Acciones dentro del modal: cerrar (botón, Esc o tocando afuera), ver manos y practicar.
-  const dialog = $<HTMLDialogElement>('hs-leaks-dialog');
-  dialog.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement;
-    if (t === dialog || t.closest('[data-close]')) {
-      dialog.close();
-      return;
-    }
-    const btn = t.closest<HTMLElement>('[data-leak]');
-    const leak = btn && report?.leaks.find((l) => l.id === btn.dataset['leak']);
-    if (!btn || !leak) return;
-    dialog.close();
+  bindDxDialog($<HTMLDialogElement>('hs-leaks-dialog'), (btn) => {
+    const leak = report?.leaks.find((l) => l.id === btn.dataset['dx']);
+    if (!leak) return;
     if (btn.dataset['do'] === 'practice' && leak.practice) {
       options.practice?.(leak.practice);
       return;
@@ -391,24 +383,25 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
       ? `Revisé ${r.checked.toLocaleString('es-AR')} decisiones antes del flop contra los rangos del entrenador: coincidiste en el <b>${Math.round((r.matched / r.checked) * 100)} %</b>.`
       : 'Todavía no hay decisiones antes del flop para revisar.';
     const leak = (l: Leak) => {
-      const sev = l.severity === 'strong' ? 'Importante' : 'A mejorar';
-      const result = `resultado de esas manos: ${formatBb(l.bb)}`;
       const practice =
         l.practice && options.practice
-          ? `<button type="button" class="btn ghost" data-leak="${l.id}" data-do="practice">Practicar ${l.practice.type === 'rfi' ? 'aperturas' : 'defensa ante apertura'} desde ${l.practice.pos}</button>`
+          ? `<button type="button" class="btn ghost" data-dx="${l.id}" data-do="practice">Practicar ${l.practice.type === 'rfi' ? 'aperturas' : 'defensa ante apertura'} desde ${l.practice.pos}</button>`
           : '';
-      return `<article class="hs-leak ${l.severity}">
-        <div class="hs-leak-head"><span class="hs-sev">${sev}</span><h4>${esc(l.title)}</h4>
-          <span class="muted small">${l.hits} de ${l.base} · <span class="${signCls(l.bb)}">${result}</span></span></div>
-        <p>${esc(l.what)}</p>
-        <p class="hs-how"><b>Cómo mejorar:</b> ${esc(l.how)}</p>
-        ${l.examples.length ? `<p class="small muted">Manos: ${l.examples.map((e) => `<code>${esc(e)}</code>`).join(' ')}</p>` : ''}
-        <div class="hs-leak-actions"><button type="button" class="btn ghost" data-leak="${l.id}" data-do="hands">Ver esas ${l.keys.length} manos</button>${practice}</div>
-      </article>`;
+      return dxArticle({
+        level: l.severity,
+        title: l.title,
+        meta: `${l.hits} de ${l.base} · <span class="${signCls(l.bb)}">resultado de esas manos: ${formatBb(l.bb)}</span>`,
+        what: l.what,
+        how: l.how,
+        examples: l.examples,
+        actions: `<button type="button" class="btn ghost" data-dx="${l.id}" data-do="hands">Ver esas ${l.keys.length} manos</button>${practice}`,
+      });
     };
+    const good = (g: Strength) =>
+      dxArticle({ level: 'good', title: g.title, meta: esc(g.value), what: g.what, how: g.why });
     return `<p class="small">${intro}</p>
       ${r.leaks.length ? r.leaks.map(leak).join('') : '<p class="muted">No encontré errores que se repitan. Con más manos el diagnóstico es más confiable.</p>'}
-      ${r.good.length ? `<h3 class="hs-good-title">Lo que hacés bien</h3>${r.good.map((g) => `<article class="hs-leak good"><div class="hs-leak-head"><span class="hs-sev">Bien</span><h4>${esc(g.title)}</h4><span class="muted small">${esc(g.value)}</span></div><p>${esc(g.what)}</p><p class="hs-how"><b>Por qué suma:</b> ${esc(g.why)}</p></article>`).join('')}` : ''}
+      ${r.good.length ? dxGoodTitle + r.good.map(good).join('') : ''}
       <p class="small muted">La referencia son los rangos del entrenador: una guía simple para cash de límites bajos, no un solver. Un leak aparece cuando el mismo error se repite (al menos 3 veces, con 15 manos o más para comparar). El resultado de esas manos es lo que pasó, no lo que se esperaba ganar: sirve como pista, no como prueba.</p>`;
   }
 
