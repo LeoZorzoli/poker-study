@@ -418,7 +418,6 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
     body.innerHTML =
       `<p class="hs-meta muted small"><b>${rows.length.toLocaleString('es-AR')}</b> manos · ${days.length} día${days.length === 1 ? '' : 's'} · ${tables} mesa${tables === 1 ? '' : 's'}</p>` +
       `<div class="card-box dx-box">${leaksBox()}</div>` +
-      `<div class="card-box" id="an-important">${importantBox()}</div>` +
       `<div class="card-box" id="hs-stats">${statsBox()}</div>` +
       `<div class="card-box"><h3>Sesiones</h3><div class="table-scroll"><table class="data-table hs-sessions">
         <thead><tr><th class="l">Día</th><th class="l">Horario</th><th>Mesas</th><th class="l">Stakes</th><th>Manos</th><th>Resultado (bb)</th></tr></thead>
@@ -432,6 +431,7 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
               <td class="${signCls(d.bb)}">${formatBb(d.bb)}</td></tr>`,
           )
           .join('')}</tbody></table></div></div>` +
+      `<div class="card-box" id="an-important">${importantBox()}</div>` +
       `<div class="card-box" id="hs-hands-box"><div class="chart-head"><h3>Todo el historial</h3>
         <button type="button" class="btn ghost" data-hs="toggle-all">${showAll ? 'Ocultar' : `Ver todo el historial (${rows.length.toLocaleString('es-AR')} manos)`}</button></div>
         ${showAll ? `<div id="hs-hands">${handsTable()}</div>` : '<p class="muted small">Todas tus manos, con filtros por posición, stake y resultado.</p>'}</div>`;
