@@ -2,9 +2,10 @@
 
 Plataforma de estudio de **Texas Hold'em No Limit** en español:
 
-- Entrenador de manos completas.
-- Tablas de rangos por posición para mesas de 6, 8 y 9 jugadores.
-- Registro de banca.
+- Entrenador de manos completas, con 3000 manos para mesas de 6, 8 y 9 jugadores.
+- Tablas de rangos por posición, con mini mesa y quiz.
+- Progreso del entrenador: precisión por calle, mesa y posición, dónde más fallás y repaso de errores.
+- Registro de banca: sesiones de cash y torneos por día, indicadores por modalidad y tamaño de mesa, y gráficos.
 - **Coach con IA que corre en tu navegador** y analiza tus historiales de GGPoker sin que tus manos salgan de tu computadora.
 
 > 🚧 En construcción. El plan completo está en [`docs/ROADMAP.md`](docs/ROADMAP.md) y la arquitectura en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
@@ -12,7 +13,7 @@ Plataforma de estudio de **Texas Hold'em No Limit** en español:
 ## Estructura
 
 ```
-apps/web/        Front (Vite + TypeScript): entrenador, rangos, banca y coach
+apps/web/        Front (Vite + TypeScript): entrenador, rangos, progreso, banca y coach
 services/api/    API opcional (FastAPI): auth, sincronización y telemetría
 evals/           Evals del coach (Python)
 docs/            Arquitectura, ADRs y roadmap

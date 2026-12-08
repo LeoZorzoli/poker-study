@@ -35,4 +35,4 @@ Además había que decidir:
 - ✅ Nadie pierde datos del prototipo.
 - ⚠️ Para que *Banca actual* sea real, el primer registro tiene que ser un depósito con el saldo que ya tenías. La pantalla vacía lo indica.
 - ⚠️ localStorage tiene un límite de ~5 MB por origen. La banca no se acerca a eso, pero las manos importadas no pueden ir ahí.
-- ⚠️ El backup JSON es solo de la banca. El del progreso del entrenador llega con la pestaña Progreso (hito 1.5).
+- ⚠️ El backup JSON es solo de la banca. El del progreso del entrenador es aparte y se exporta desde la pestaña Progreso (hito 1.5).
