@@ -39,6 +39,19 @@ El resultado en plata solo se suma si todas las manos son de la misma moneda. La
 
 Son las definiciones habituales de los trackers (HM2, PT4). Si Hero va all-in preflop y se reparte el flop, cuenta como flop visto, igual que en ellos.
 
+## Dónde mejorar (leaks)
+
+`leaks.ts` busca errores que se repiten:
+- **Preflop, decisión por decisión.** Cada mano trae las cartas de Hero, así que se compara lo que hizo con los rangos del entrenador (`engine/preflop.ts`) en tres spots:
+  - `rfi`: nadie entró antes. Abrir o tirar; pagar la ciega (limp) siempre es un desvío.
+  - `vso`: exactamente una apertura y nadie pagó entre medio. Tirar, pagar o resubir según quién abrió.
+  - `vs3bet`: Hero abrió y le resubieron. Seguir (pagar o 4-bet) o tirar.
+
+  Los spots con más jugadores (alguien pagó antes, squeeze) no se juzgan: los rangos del entrenador no los cubren.
+- **Postflop, por estadísticas:** C-bet, WTSD con W$SD y AF, contra rangos de referencia.
+
+Un leak aparece con al menos 15 manos para comparar y 3 desvíos, y si el porcentaje pasa el umbral de su regla; al doble del umbral es "Importante". Cada uno trae el texto con los números de Hero, las manos más repetidas, "Cómo mejorar", el resultado de esas manos (lo que pasó, no EV) y, si el entrenador tiene ese spot, un botón para practicarlo desde la posición donde más pasa.
+
 ## Salas
 
 | Sala | Estado | Cómo se probó |
