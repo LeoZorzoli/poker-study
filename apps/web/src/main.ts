@@ -12,7 +12,7 @@ import { type ProgressView, mountProgress } from './progress/view';
 import { mountRanges } from './ranges/view';
 import { loadHands } from './trainer/hands-file';
 import { loadProgress } from './trainer/progress';
-import { mountTrainer } from './trainer/view';
+import { mountTrainer, type TrainerApi } from './trainer/view';
 import { byId, esc } from './ui/dom';
 
 type TabId = 'trainer' | 'ranges' | 'progress' | 'history' | 'bankroll';
@@ -41,6 +41,7 @@ app.innerHTML = `
 let active: TabId = 'trainer';
 let progress: ProgressView | null = null;
 let history: HistoryView | null = null;
+let trainerApi: TrainerApi | null = null;
 
 function goTab(id: TabId): void {
   active = id;
@@ -59,7 +60,13 @@ for (const btn of app.querySelectorAll<HTMLButtonElement>('.tab'))
 
 mountRanges(byId('tab-ranges'));
 mountBankroll(byId('tab-bankroll'));
-history = mountHistory(byId('tab-history'));
+history = mountHistory(byId('tab-history'), {
+  practice: (f) => {
+    if (!trainerApi) return;
+    trainerApi.practice(f);
+    goTab('trainer');
+  },
+});
 
 // El progreso es un solo objeto compartido: el entrenador lo escribe y Progreso lo lee.
 const stats = loadProgress();
@@ -70,6 +77,7 @@ progressTab.innerHTML = trainerTab.innerHTML;
 loadHands()
   .then((hands) => {
     const trainer = mountTrainer(trainerTab, hands, () => active === 'trainer', stats);
+    trainerApi = trainer;
     progress = mountProgress(progressTab, {
       hands,
       stats,
