@@ -6,7 +6,7 @@
  * romper las estadísticas. No se aceptan backups del prototipo: sus ids apuntan
  * a otra base de manos, así que "Repetir" abriría manos distintas.
  */
-import { ALL_POSITIONS, type Position, TABLE_SIZES, type TableSize } from '../engine';
+import { ALL_POSITIONS, type Position, TABLE_SIZES, type TableSize } from '../../engine';
 import type { AnswerRecord, HandRecord, ProgressStats } from '../trainer/progress';
 
 export interface ProgressBackup {

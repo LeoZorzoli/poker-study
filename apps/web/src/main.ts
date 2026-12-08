@@ -3,16 +3,16 @@ import './styles/chart.css';
 import './styles/trainer.css';
 import './styles/ranges.css';
 import './styles/progress.css';
-import './styles/history.css';
+import './styles/coach.css';
 import './styles/bankroll.css';
 import { mountBankroll } from './bankroll/view';
-import { type HistoryView, mountHistory } from './history/view';
+import { mountCoach } from './coach/view';
 import { buildLabel } from './lib/build-info';
-import { type ProgressView, mountProgress } from './progress/view';
-import { mountRanges } from './ranges/view';
-import { loadHands } from './trainer/hands-file';
-import { loadProgress } from './trainer/progress';
-import { mountTrainer, type TrainerApi } from './trainer/view';
+import { type ProgressView, mountProgress } from './practice/progress/view';
+import { mountRanges } from './practice/ranges/view';
+import { loadHands } from './practice/trainer/hands-file';
+import { loadProgress } from './practice/trainer/progress';
+import { mountTrainer, type TrainerApi } from './practice/trainer/view';
 import { byId, esc } from './ui/dom';
 
 /**
@@ -62,7 +62,6 @@ let active: TabId = 'trainer';
 /** Al volver a Práctica se abre la última vista que usaste ahí. */
 let lastPractice: PracticeView = 'trainer';
 let progress: ProgressView | null = null;
-let coach: HistoryView | null = null;
 let trainerApi: TrainerApi | null = null;
 
 function goTab(id: TabId): void {
@@ -79,8 +78,6 @@ function goTab(id: TabId): void {
     p.classList.toggle('active', p.id === `tab-${lastPractice}`);
   // Progreso se recalcula al mostrarse: el entrenador sumó respuestas mientras tanto.
   if (id === 'progress') progress?.refresh();
-  // El gráfico de Coach se dibuja con el ancho real, que es 0 mientras la pestaña está oculta.
-  if (id === 'coach') coach?.refresh();
   window.scrollTo({ top: 0 });
 }
 for (const btn of app.querySelectorAll<HTMLButtonElement>('.tab'))
@@ -93,7 +90,7 @@ for (const btn of app.querySelectorAll<HTMLButtonElement>('.subtabs button'))
 
 mountRanges(byId('tab-ranges'));
 mountBankroll(byId('tab-bankroll'));
-coach = mountHistory(byId('tab-coach'), {
+mountCoach(byId('tab-coach'), {
   practice: (f) => {
     if (!trainerApi) return;
     trainerApi.practice(f);

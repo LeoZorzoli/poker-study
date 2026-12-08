@@ -4,8 +4,8 @@
  * Es compacto a propósito (claves de 1–4 letras): la base de 3000 manos pesa ~4 MB en JSON
  * y se descarga entera al abrir el entrenador.
  */
-import type { Position, TableSize } from '../engine';
-import type { PlayerAction } from '../ui/actions';
+import type { Position, TableSize } from '../../engine';
+import type { PlayerAction } from '../../ui/actions';
 
 /** 0 preflop · 1 flop · 2 turn · 3 river */
 export type Street = 0 | 1 | 2 | 3;

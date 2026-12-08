@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TABLE_SIZES, allHandCodes, mulberry32, rangePct, rfiRange } from '../engine';
+import { TABLE_SIZES, allHandCodes, mulberry32, rangePct, rfiRange } from '../../engine';
 import {
   actionShares,
   cellAction,

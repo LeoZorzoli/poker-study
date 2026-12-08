@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Position, TableSize } from '../engine';
+import type { Position, TableSize } from '../../engine';
 import type { Grade } from '../trainer/table';
 import type { AnswerRecord, ProgressStats } from '../trainer/progress';
 import type { Hand, SpotType, Street } from '../trainer/types';

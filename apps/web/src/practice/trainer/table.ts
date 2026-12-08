@@ -2,7 +2,7 @@
  * Estado de la mesa mientras se reproduce una mano. Es lógica pura (sin DOM): la vista
  * solo dibuja este estado. Así se puede testear la reproducción completa de una mano.
  */
-import { POSITIONS, type Position } from '../engine';
+import { POSITIONS, type Position } from '../../engine';
 import type { DecisionNode, Hand, HandEvent, Option, Street } from './types';
 
 export interface SeatState {

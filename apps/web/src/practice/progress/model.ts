@@ -3,7 +3,7 @@
  * cada respuesta (`AnswerRecord`) y la última vez que se jugó cada mano.
  * Todo puro: sin DOM ni storage.
  */
-import { ALL_POSITIONS, TABLE_SIZES } from '../engine';
+import { ALL_POSITIONS, TABLE_SIZES } from '../../engine';
 import type { AnswerRecord, HandRecord, ProgressStats } from '../trainer/progress';
 import { STREETS } from '../trainer/table';
 import type { Hand, SpotType, Street } from '../trainer/types';

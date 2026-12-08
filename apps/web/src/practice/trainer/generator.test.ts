@@ -7,7 +7,7 @@ import {
   parseCard,
   RFI_MAP,
   shouldOpen,
-} from '../engine';
+} from '../../engine';
 import { generateHands, generationStats } from './generator';
 import type { Hand } from './types';
 

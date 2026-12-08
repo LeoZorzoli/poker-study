@@ -5,10 +5,7 @@ import { parseHistory } from './parse';
 import { handKey, newHands } from './store';
 import {
   ALL_HANDS,
-  byPosition,
   byStake,
-  byTableSize,
-  curve,
   filterHands,
   formatBb,
   formatMoney,
@@ -50,24 +47,10 @@ describe('totales', () => {
 });
 
 describe('desgloses', () => {
-  it('por posición, en orden de la mesa', () => {
-    expect(byPosition(rows).map((g) => [g.key, g.hands, g.net])).toEqual([
-      ['HJ', 1, -28],
-      ['CO', 1, 77],
-      ['BTN', 2, -632],
-      ['SB', 1, 809],
-      ['BB', 2, 352],
-    ]);
-  });
-
-  it('por stake y por tamaño de mesa', () => {
+  it('por stake', () => {
     expect(byStake(rows).map((g) => [g.label, g.hands])).toEqual([
       ['$0.10/$0.25', 5],
       ['$0.10/$0.25 (ante $0.05)', 2],
-    ]);
-    expect(byTableSize(rows).map((g) => [g.label, g.hands, g.net])).toEqual([
-      ['6-max', 5, 466],
-      ['9-max', 2, 112],
     ]);
   });
 
@@ -77,22 +60,6 @@ describe('desgloses', () => {
       ['2026-12-03', 1, 77, 1, '20:00', '20:00'],
       ['2026-12-01', 7, 578, 5, '20:00', '20:30'],
     ]);
-  });
-});
-
-describe('curva de ganancia', () => {
-  it('acumula mano a mano, en orden de tiempo', () => {
-    expect(curve(rows, 'money').map((p) => p.value)).toEqual([77, 49, -551, 258, 398, 610, 578]);
-    expect(curve(rows, 'bb').at(-1)!.value).toBeCloseTo(23.12);
-  });
-
-  it('con muchas manos se achica, pero siempre termina en el total', () => {
-    const many = Array.from({ length: 1000 }, (_, i) =>
-      rowOf(onDay(hands[i % 7]!, '2026-12-01', `M${String(i).padStart(4, '0')}`)),
-    );
-    const c = curve(many, 'money', 300);
-    expect(c.length).toBeLessThanOrEqual(300);
-    expect(c.at(-1)).toMatchObject({ n: 1000, value: totals(many).net });
   });
 });
 

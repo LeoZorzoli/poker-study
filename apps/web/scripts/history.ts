@@ -15,7 +15,7 @@ import {
   readHistoryFiles,
   verifyHand,
   type ParsedHand,
-} from '../src/history';
+} from '../src/coach';
 
 function groupBy<T>(xs: readonly T[], key: (x: T) => string): Map<string, T[]> {
   const out = new Map<string, T[]>();

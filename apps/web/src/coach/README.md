@@ -1,25 +1,29 @@
-# Historiales de manos
+# Coach: tus partidas reales
+
+El módulo Coach trabaja con tus manos reales (el historial de la sala). No toca la práctica ni la plata: la plata se carga a mano en Banca. Ver `src/modules.test.ts`.
+
+## Historiales de manos
 
 Lee los historiales que descargás de la sala (`.txt` sueltos o el `.zip` de GG) y los convierte en
 manos con un modelo único (`ParsedHand`), sin importar de qué sala vienen. Todo corre en el
 navegador: el historial no sale de tu computadora.
 
 ```ts
-import { newRegistry, parseHistory, readHistoryFiles, heroNetBb } from './history';
+import { newRegistry, parseHistory, readHistoryFiles, heroNetBb } from './coach';
 
 const files = await readHistoryFiles([{ name: 'GG.zip', bytes }]); // abre zips, lee .txt
 const registry = newRegistry(); // sal + tabla de rivales: se guarda por usuario
 const { hands, errors, skipped } = await parseHistory(files[0].text, { registry });
 ```
 
-## Pestaña Historial
+## Pestaña Coach
 
 `view.ts` es la pestaña que usa todo esto:
 - **Importar:** acepta varios `.zip`/`.txt` a la vez, con el botón o arrastrándolos a la pestaña. Al reimportar, las manos repetidas (misma sala e id) no se duplican.
 - **Guardado:** `store.ts` guarda las manos ya anonimizadas en IndexedDB (`poker-study` → `hands`) y la tabla de rivales en `meta`. Borrar el historial no borra la tabla, así cada rival conserva su número si volvés a importar.
 - **Cuentas:** `summary.ts` (resultado, bb/100, sesiones por día, desglose por stake, posición y mesa, curva de ganancia, filtros) y `describe.ts` (el relato de cada mano). Son funciones puras, con tests.
 
-El resultado en plata solo se suma si todas las manos son de la misma moneda. Las bb se suman siempre, pero con stakes distintos una bb no vale lo mismo: por eso la tarjeta lo aclara.
+La pantalla muestra los resultados **en bb**, nunca en plata: la plata de la sala no se trae, la banca se maneja aparte. Con stakes distintos una bb no vale lo mismo, y la tarjeta de resultado lo aclara. (`summary.ts` todavía sabe sumar centavos, para los tests y el relato de cada mano, que cuenta las apuestas como pasaron en la mesa).
 
 ## Estadísticas
 

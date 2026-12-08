@@ -16,8 +16,8 @@ import {
   DEFAULT_TOTAL,
   generateHands,
   generationStats,
-} from '../src/trainer/generator';
-import type { HandsFile } from '../src/trainer/hands-file';
+} from '../src/practice/trainer/generator';
+import type { HandsFile } from '../src/practice/trainer/hands-file';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const out = resolve(here, '../public/data/hands.json');
