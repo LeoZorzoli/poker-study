@@ -178,9 +178,12 @@ export interface HandFilter {
   stake: string | 'all';
   result: 'all' | 'won' | 'lost';
   sort: 'recent' | 'best' | 'worst' | 'pot';
+  /** Solo estas manos (`sala:id`), por ejemplo las de un leak. */
+  only: { label: string; keys: ReadonlySet<string> } | null;
 }
 
 export const ALL_HANDS: HandFilter = {
+  only: null,
   date: 'all',
   position: 'all',
   stake: 'all',
@@ -198,7 +201,8 @@ export function filterHands(
       (f.date === 'all' || r.hand.playedAt.startsWith(f.date)) &&
       (f.position === 'all' || r.position === f.position) &&
       (f.stake === 'all' || stakeKeyOf(r) === f.stake) &&
-      (f.result === 'all' || (f.result === 'won' ? r.net > 0 : r.net < 0)),
+      (f.result === 'all' || (f.result === 'won' ? r.net > 0 : r.net < 0)) &&
+      (!f.only || f.only.keys.has(`${r.hand.site}:${r.hand.id}`)),
   );
   const sorts: Record<HandFilter['sort'], (a: HandRow, b: HandRow) => number> = {
     recent: (a, b) => byTime(b, a),
