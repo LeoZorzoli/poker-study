@@ -305,3 +305,29 @@ a {
 .neg-num {
   color: var(--bad);
 }
+
+/* ---------- Avisos en la página (en vez de alert/confirm) ---------- */
+.notice {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--good);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.notice.error {
+  border-left-color: var(--bad);
+}
+.notice.ask {
+  border-left-color: var(--accent);
+}
+.notice .btn {
+  padding: 4px 10px;
+  margin-left: 4px;
+}
+.small-btn {
+  padding: 3px 8px;
+  font-size: 12.5px;
+}

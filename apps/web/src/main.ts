@@ -1,11 +1,15 @@
 import './styles/base.css';
+import './styles/chart.css';
 import './styles/trainer.css';
 import './styles/ranges.css';
+import './styles/progress.css';
 import './styles/bankroll.css';
 import { mountBankroll } from './bankroll/view';
 import { buildLabel } from './lib/build-info';
+import { type ProgressView, mountProgress } from './progress/view';
 import { mountRanges } from './ranges/view';
 import { loadHands } from './trainer/hands-file';
+import { loadProgress } from './trainer/progress';
 import { mountTrainer } from './trainer/view';
 import { byId, esc } from './ui/dom';
 
@@ -17,14 +21,6 @@ const TABS: { id: TabId; label: string }[] = [
   { id: 'progress', label: 'Progreso' },
   { id: 'bankroll', label: 'Banca' },
 ];
-
-/** Pestañas que llegan en los próximos hitos de la sección 1 (docs/ROADMAP.md). */
-const COMING: Partial<Record<TabId, { milestone: string; text: string }>> = {
-  progress: {
-    milestone: '1.5',
-    text: 'Tus estadísticas del entrenador y repaso de errores. Tus respuestas ya se están guardando.',
-  },
-};
 
 const app = byId('app');
 app.innerHTML = `
@@ -40,33 +36,44 @@ app.innerHTML = `
   <footer class="foot muted">${buildLabel(__APP_VERSION__, __APP_COMMIT__)}</footer>`;
 
 let active: TabId = 'trainer';
-for (const btn of app.querySelectorAll<HTMLButtonElement>('.tab')) {
-  btn.addEventListener('click', () => {
-    active = btn.dataset['tab'] as TabId;
-    for (const b of app.querySelectorAll('.tab')) b.classList.toggle('active', b === btn);
-    for (const p of app.querySelectorAll('.panel'))
-      p.classList.toggle('active', p.id === `tab-${active}`);
-  });
-}
+let progress: ProgressView | null = null;
 
-for (const [id, info] of Object.entries(COMING)) {
-  const label = TABS.find((t) => t.id === id)?.label ?? id;
-  byId(`tab-${id}`).innerHTML = `<div class="placeholder">
-    <h2>${esc(label)}</h2>
-    <p>${esc(info.text)}</p>
-    <p class="small">Llega en el hito ${info.milestone} del <a href="https://github.com/LeoZorzoli/poker-study/blob/develop/docs/ROADMAP.md">roadmap</a>.</p>
-  </div>`;
+function goTab(id: TabId): void {
+  active = id;
+  for (const b of app.querySelectorAll<HTMLElement>('.tab'))
+    b.classList.toggle('active', b.dataset['tab'] === id);
+  for (const p of app.querySelectorAll('.panel'))
+    p.classList.toggle('active', p.id === `tab-${id}`);
+  // Progreso se recalcula al mostrarse: el entrenador sumó respuestas mientras tanto.
+  if (id === 'progress') progress?.refresh();
+  window.scrollTo({ top: 0 });
 }
+for (const btn of app.querySelectorAll<HTMLButtonElement>('.tab'))
+  btn.addEventListener('click', () => goTab(btn.dataset['tab'] as TabId));
 
 mountRanges(byId('tab-ranges'));
 mountBankroll(byId('tab-bankroll'));
 
-const trainer = byId('tab-trainer');
-trainer.innerHTML = '<div class="loading">Cargando la base de manos…</div>';
+// El progreso es un solo objeto compartido: el entrenador lo escribe y Progreso lo lee.
+const stats = loadProgress();
+const trainerTab = byId('tab-trainer');
+const progressTab = byId('tab-progress');
+trainerTab.innerHTML = '<div class="loading">Cargando la base de manos…</div>';
+progressTab.innerHTML = trainerTab.innerHTML;
 loadHands()
-  .then((hands) => mountTrainer(trainer, hands, () => active === 'trainer'))
+  .then((hands) => {
+    const trainer = mountTrainer(trainerTab, hands, () => active === 'trainer', stats);
+    progress = mountProgress(progressTab, {
+      hands,
+      stats,
+      trainer,
+      goTrainer: () => goTab('trainer'),
+    });
+  })
   .catch((err: unknown) => {
-    trainer.innerHTML = `<div class="placeholder"><h2>No se pudo cargar la base de manos</h2>
+    const html = `<div class="placeholder"><h2>No se pudo cargar la base de manos</h2>
       <p>${esc(err instanceof Error ? err.message : err)}</p>
       <p class="small">En desarrollo, generala con <code>npm run generate:hands -w @poker-study/web</code>.</p></div>`;
+    trainerTab.innerHTML = html;
+    progressTab.innerHTML = html;
   });

@@ -56,101 +56,6 @@
   border-radius: 8px;
   font-variant-numeric: tabular-nums;
 }
-.bk-notice {
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--good);
-  background: var(--panel);
-  border-radius: 8px;
-  padding: 10px 12px;
-  margin-bottom: 14px;
-  font-size: 14px;
-  line-height: 1.6;
-}
-.bk-notice.error {
-  border-left-color: var(--bad);
-}
-.bk-notice.ask {
-  border-left-color: var(--accent);
-}
-.bk-notice .btn {
-  padding: 4px 10px;
-  margin-left: 4px;
-}
-
-/* Gráficos: azul/rojo validados para daltonismo (ver bankroll/chart.ts). */
-.chart-box {
-  --chart-up: #3fa7e0;
-  --chart-down: #e5605b;
-  --chart-line: var(--accent);
-}
-.chart-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-.chart-head h3 {
-  margin: 0;
-}
-.chart {
-  position: relative;
-  width: 100%;
-  height: 220px;
-}
-.chart svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.chart .empty {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-  font-size: 13px;
-}
-.chart .tick {
-  fill: var(--muted);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-}
-.chart .grid-line {
-  stroke: #222c33;
-  stroke-width: 1;
-}
-.chart .axis-zero {
-  stroke: #5b6a74;
-  stroke-width: 1;
-}
-.chart .bar-up {
-  fill: var(--chart-up);
-}
-.chart .bar-down {
-  fill: var(--chart-down);
-}
-.chart .line {
-  fill: none;
-  stroke: var(--chart-line);
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-.chart .line-dot {
-  fill: var(--chart-line);
-}
-.chart .line-hover {
-  fill: var(--chart-line);
-  stroke: var(--panel);
-  stroke-width: 2;
-}
-.chart .crosshair {
-  stroke: var(--muted);
-  stroke-width: 1;
-  stroke-dasharray: 3 3;
-}
-
 /* Historial */
 .table-scroll {
   overflow-x: auto;
@@ -201,10 +106,6 @@
 }
 .icon-btn:hover {
   color: var(--text);
-}
-.small-btn {
-  padding: 3px 8px;
-  font-size: 12.5px;
 }
 .bk-type {
   display: flex;
