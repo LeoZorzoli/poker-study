@@ -25,7 +25,8 @@ Requisitos: Node 22 o superior, y [uv](https://docs.astral.sh/uv/) para la parte
 ```bash
 # Front
 npm install
-npm run dev          # servidor de desarrollo en http://localhost:5173
+npm run dev          # servidor de desarrollo en http://localhost:5173 (la primera vez genera la base de manos)
+npm run generate:hands -w @poker-study/web   # regenera las 3000 manos del entrenador (~5 s)
 npm run check        # lint + formato + tipos + tests
 npm run build        # genera apps/web/dist
 
