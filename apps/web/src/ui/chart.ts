@@ -1,12 +1,12 @@
 /**
- * Gráficos SVG de la banca, sin librería: barras con signo (resultado por día)
- * y línea (saldo o ganancia acumulada). Un solo eje Y por gráfico.
+ * Gráficos SVG sin librería, compartidos por Banca y Progreso: barras con signo
+ * y línea con crosshair. Un solo eje Y por gráfico.
  *
  * Colores: las barras usan azul/rojo y no el verde/rojo del resto de la app,
  * porque verde y rojo se confunden con daltonismo (ΔE 5,2 en deuteranopía;
  * azul/rojo da 19,6). Igual el signo también lo dice la posición respecto del cero.
  */
-import { hideTip, showTip } from '../ui/tooltip';
+import { hideTip, showTip } from './tooltip';
 
 export interface Point {
   label: string;

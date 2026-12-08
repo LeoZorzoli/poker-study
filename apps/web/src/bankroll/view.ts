@@ -4,7 +4,7 @@
  */
 import { formatMoney, formatSignedMoney } from '../lib/money';
 import { byId, esc } from '../ui/dom';
-import { type Point, drawBars, drawLine } from './chart';
+import { type Point, drawBars, drawLine } from '../ui/chart';
 import {
   CURRENCY,
   type Day,
@@ -138,7 +138,7 @@ const TEMPLATE = `
         <button class="btn ghost" id="bk-json" type="button">Backup JSON</button>
         <label class="btn ghost file-btn">Importar backup <input type="file" id="bk-import" accept=".json,application/json"></label>
       </div>
-      <div class="bk-notice hidden" id="bk-notice" role="status"></div>
+      <div class="notice hidden" id="bk-notice" role="status"></div>
       <div class="kpis" id="bk-kpis"></div>
       <div class="card-box hidden" id="bk-breakdown-box">
         <h3>Por modalidad y mesa</h3>
@@ -342,7 +342,7 @@ export function mountBankroll(root: HTMLElement, storage: Storage = localStorage
   // ---------- avisos (en vez de alert/confirm) ----------
   function notice(text: string, kind: 'ok' | 'error' | 'ask' = 'ok', html = false): void {
     const n = $('bk-notice');
-    n.className = `bk-notice ${kind}`;
+    n.className = `notice ${kind}`;
     n.innerHTML = html ? text : esc(text);
   }
   const clearNotice = () => $('bk-notice').classList.add('hidden');
