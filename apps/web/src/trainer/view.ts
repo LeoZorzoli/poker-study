@@ -104,16 +104,29 @@ interface Playback {
   reveal: boolean;
 }
 
-/** Monta el entrenador en `root`. `isActive` dice si la pestaña está visible (para los atajos de teclado). */
+/** Lo que el entrenador expone a otras pestañas (Progreso). */
+export interface TrainerApi {
+  /** Juega esa mano. */
+  playHand(id: number): void;
+  /** Cambia el orden a "Repasar errores" y reparte una mano. */
+  reviewMistakes(): void;
+  /** Filtra por posición y situación (todas las mesas, orden aleatorio) y reparte una mano. */
+  practice(f: { pos: Position; type: SpotType }): void;
+}
+
+/**
+ * Monta el entrenador en `root`. `isActive` dice si la pestaña está visible (para los atajos
+ * de teclado). `stats` es el progreso compartido con la pestaña Progreso: se modifica en el lugar.
+ */
 export function mountTrainer(
   root: HTMLElement,
   hands: readonly Hand[],
   isActive: () => boolean,
-): void {
+  stats: ProgressStats = loadProgress(),
+): TrainerApi {
   root.innerHTML = TEMPLATE;
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => byId<T>(id, root);
   const byIdMap = new Map(hands.map((h) => [h.id, h]));
-  const stats: ProgressStats = loadProgress();
   const session = { dec: 0, ok: 0, hands: 0, bb: 0 };
   let pb: Playback | null = null;
   let timers: number[] = [];
@@ -480,4 +493,22 @@ export function mountTrainer(
   updateSessionScore();
   pool();
   nextHand();
+
+  return {
+    playHand(id) {
+      const h = byIdMap.get(id);
+      if (h) startHand(h);
+    },
+    reviewMistakes() {
+      $<HTMLSelectElement>('f-order').value = 'mistakes';
+      nextHand();
+    },
+    practice({ pos, type }) {
+      $<HTMLSelectElement>('f-table').value = 'all';
+      $<HTMLSelectElement>('f-pos').value = pos;
+      $<HTMLSelectElement>('f-type').value = type;
+      $<HTMLSelectElement>('f-order').value = 'random';
+      nextHand();
+    },
+  };
 }
