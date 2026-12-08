@@ -26,8 +26,10 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho
 | 2.1 | `feat/parser-historiales` | Parser de historiales multi-sala (GGPoker y PokerStars; .txt y .zip), nicks rivales reemplazados por alias ([ADR 0004](adr/0004-anonimizacion-de-rivales.md)), fixtures inventados con el formato de cada sala y test de CI que verifica la anonimización | ✅ |
 | 2.2 | `feat/pestana-historial` | Pestaña Historial: importar .zip/.txt (guardado en IndexedDB, sin duplicar), resultado y bb/100, ganancia acumulada, desglose por stake, posición y mesa, sesiones por día y lista de manos con filtros y el relato de cada una | ✅ |
 | 2.3 | `feat/estadisticas-jugador` | VPIP, PFR, 3-bet, fold a 3-bet, C-bet, WTSD, W$SD, WWSF y AF por posición y por stake, en la pestaña Historial | ✅ |
-| 2.4 | `feat/detector-leaks` | "Dónde mejorar" en Historial: cada decisión preflop comparada con los rangos del entrenador (abrir, limp, defender, seguir ante 3-bet) y reglas postflop por estadísticas; cada leak con tus números, ejemplos, cómo mejorar, sus manos y un botón para practicarlo en el entrenador | 🟨 |
-| 2.5 | `feat/pestana-coach` | Pestaña Coach: reporte de leaks y replayer de los spots | ⬜ |
+| 2.4 | `feat/detector-leaks` | "Dónde mejorar" en Historial: cada decisión preflop comparada con los rangos del entrenador (abrir, limp, defender, seguir ante 3-bet) y reglas postflop por estadísticas; cada leak con tus números, ejemplos, cómo mejorar, sus manos y un botón para practicarlo en el entrenador | ✅ |
+| 2.5 | `feat/tres-pestanas` | Tres secciones con un rol cada una: **Práctica** (Entrenar, Progreso y Rangos), **Coach** (el historial importado, con lo que hacés bien y mal) y **Banca** (la plata, cargada a mano). Coach no trae plata de la sala: los resultados van en bb | 🟨 |
+| 2.6 | `feat/practica-diagnostico` | En Práctica, lo que hacés bien y mal en el entrenador, con enseñanzas por spot | ⬜ |
+| 2.7 | `feat/replayer` | Replayer en Coach: cada mano en la mesa, acción por acción, y repaso de las manos de un leak marcando dónde te desviaste | ⬜ |
 
 ## Sección 3 — Coach con LLM en el navegador → `v0.4.0`
 | # | Rama | Hito | Estado |
