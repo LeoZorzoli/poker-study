@@ -21,6 +21,24 @@ const { hands, errors, skipped } = await parseHistory(files[0].text, { registry 
 
 El resultado en plata solo se suma si todas las manos son de la misma moneda. Las bb se suman siempre, pero con stakes distintos una bb no vale lo mismo: por eso la tarjeta lo aclara.
 
+## Estadísticas
+
+`stats.ts` calcula, para cada mano, qué estadísticas tuvo Hero la oportunidad de hacer y cuáles hizo. Sumadas, cada una es *aciertos / oportunidades*, y la pantalla muestra las dos cifras (24 % de 310 no es lo mismo que 24 % de 12). Con menos de 30 oportunidades el porcentaje se ve tenue.
+
+| Estadística | Oportunidad | Cuenta |
+|---|---|---|
+| VPIP | Hero decide algo preflop (un walk en la BB no cuenta) | Paga o sube |
+| PFR | Ídem | Sube |
+| 3-bet | Hero decide frente a exactamente una subida, sin haber abierto | Resube |
+| Fold a 3-bet | Hero abrió y le resubieron | Se retira |
+| C-bet | Hero subió último preflop, ve el flop y nadie apostó antes | Apuesta |
+| WTSD | Hero ve el flop | Llega al showdown |
+| W$SD | Hero llega al showdown | Cobra algo |
+| WWSF | Hero ve el flop | Cobra algo |
+| AF | Postflop | (apuestas + subidas) / pagadas |
+
+Son las definiciones habituales de los trackers (HM2, PT4). Si Hero va all-in preflop y se reparte el flop, cuenta como flop visto, igual que en ellos.
+
 ## Salas
 
 | Sala | Estado | Cómo se probó |
