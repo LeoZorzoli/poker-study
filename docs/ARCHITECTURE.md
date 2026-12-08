@@ -32,7 +32,7 @@ flowchart LR
             TPL["Plantillas<br/>(fallback sin LLM)"]
             RAG["RAG de teoría<br/>embeddings locales"]
         end
-        IDB[("IndexedDB<br/>manos · perfil de leaks · banca")]
+        IDB[("IndexedDB · localStorage<br/>manos · perfil de leaks · banca · progreso")]
     end
 
     UI --> PARSER --> ENGINE --> STATS --> LEAKS --> LOOP
@@ -63,7 +63,7 @@ flowchart LR
 | Núcleo determinístico | Navegador (Web Worker) | TypeScript | Parsear historiales, calcular equidad y estadísticas, detectar leaks |
 | Coach | Navegador (Web Worker) | WebLLM (`@mlc-ai/web-llm`) | Explicar los errores y responder preguntas usando las tools |
 | RAG | Navegador | Embeddings con `transformers.js` + índice precalculado | Buscar teoría relevante para cada explicación |
-| Persistencia local | Navegador | IndexedDB | Manos importadas, perfil de leaks, banca, progreso |
+| Persistencia local | Navegador | IndexedDB · localStorage | IndexedDB: manos importadas y perfil de leaks. localStorage (datos chicos, con versión): banca y progreso ([ADR 0005](adr/0005-banca-en-centavos-y-localstorage.md)) |
 | API | Servidor | FastAPI (Python 3.12) | Auth, sincronización, telemetría |
 | Base de datos | Servidor | PostgreSQL | Usuarios, datos sincronizados, eventos de telemetría |
 | Evals | Local / CI | Python + `llama.cpp` | Medir la calidad del coach con los mismos modelos |
