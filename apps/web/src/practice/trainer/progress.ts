@@ -4,10 +4,24 @@
  */
 import type { Position, TableSize } from '../../engine';
 import type { Grade } from './table';
-import type { Hand, SpotType, Street } from './types';
+import type { Hand, Option, SpotType, Street } from './types';
 
-/** [idMano, calle, mesa, posición, nota, tipo, timestamp] — compacto para guardar miles. */
-export type AnswerRecord = [number, Street, TableSize, Position, Grade, SpotType, number];
+/**
+ * [idMano, calle, mesa, posición, nota, tipo, timestamp, elección, decisión] — compacto para
+ * guardar miles. La elección y el índice de la decisión en `hand.nodes` se guardan desde el
+ * hito 2.6 (el diagnóstico los usa); las respuestas anteriores no los tienen.
+ */
+export type AnswerRecord = [
+  number,
+  Street,
+  TableSize,
+  Position,
+  Grade,
+  SpotType,
+  number,
+  Option?,
+  number?,
+];
 
 export interface HandRecord {
   /** Decisiones correctas (nota ≥ 1) en la última vez que se jugó. */
@@ -55,11 +69,13 @@ export function saveProgress(stats: ProgressStats, storage: Storage = localStora
 export function recordAnswer(
   stats: ProgressStats,
   hand: Hand,
-  street: Street,
+  node: number,
+  choice: Option,
   grade: Grade,
   now = Date.now(),
 ) {
-  stats.ans.push([hand.id, street, hand.n, hand.hp, grade, hand.t, now]);
+  const street = hand.nodes[node]?.s ?? 0;
+  stats.ans.push([hand.id, street, hand.n, hand.hp, grade, hand.t, now, choice, node]);
   if (stats.ans.length > MAX_ANSWERS) stats.ans = stats.ans.slice(-MAX_ANSWERS);
 }
 
