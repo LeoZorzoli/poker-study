@@ -12,6 +12,15 @@ const registry = newRegistry(); // sal + tabla de rivales: se guarda por usuario
 const { hands, errors, skipped } = await parseHistory(files[0].text, { registry });
 ```
 
+## Pestaña Historial
+
+`view.ts` es la pestaña que usa todo esto:
+- **Importar:** acepta varios `.zip`/`.txt` a la vez, con el botón o arrastrándolos a la pestaña. Al reimportar, las manos repetidas (misma sala e id) no se duplican.
+- **Guardado:** `store.ts` guarda las manos ya anonimizadas en IndexedDB (`poker-study` → `hands`) y la tabla de rivales en `meta`. Borrar el historial no borra la tabla, así cada rival conserva su número si volvés a importar.
+- **Cuentas:** `summary.ts` (resultado, bb/100, sesiones por día, desglose por stake, posición y mesa, curva de ganancia, filtros) y `describe.ts` (el relato de cada mano). Son funciones puras, con tests.
+
+El resultado en plata solo se suma si todas las manos son de la misma moneda. Las bb se suman siempre, pero con stakes distintos una bb no vale lo mismo: por eso la tarjeta lo aclara.
+
 ## Salas
 
 | Sala | Estado | Cómo se probó |
