@@ -6,8 +6,7 @@ import { formatMoney, formatSignedMoney } from '../lib/money';
 import { byId, esc } from '../ui/dom';
 import { type Point, drawBars, drawLine } from './chart';
 import {
-  CURRENCIES,
-  type Currency,
+  CURRENCY,
   type Day,
   type Entry,
   type EntryField,
@@ -135,7 +134,6 @@ const TEMPLATE = `
     <div>
       <div class="filters">
         <label>Período <select id="bk-period"></select></label>
-        <label>Moneda <select id="bk-currency">${CURRENCIES.map((c) => `<option>${c}</option>`).join('')}</select></label>
         <button class="btn ghost" id="bk-csv" type="button">Exportar CSV</button>
         <button class="btn ghost" id="bk-json" type="button">Backup JSON</button>
         <label class="btn ghost file-btn">Importar backup <input type="file" id="bk-import" accept=".json,application/json"></label>
@@ -199,8 +197,8 @@ export function mountBankroll(root: HTMLElement, storage: Storage = localStorage
   const open = new Set<string>();
   let openedLatest = false;
 
-  const money = (cents: number) => formatMoney(cents / 100, state.currency);
-  const signed = (cents: number) => formatSignedMoney(cents / 100, state.currency);
+  const money = (cents: number) => formatMoney(cents / 100, CURRENCY);
+  const signed = (cents: number) => formatSignedMoney(cents / 100, CURRENCY);
   const persist = () => saveBank(state, storage);
 
   // ---------- formulario ----------
@@ -355,13 +353,6 @@ export function mountBankroll(root: HTMLElement, storage: Storage = localStorage
     period = periodSel.value;
     render();
   });
-  const cur = $<HTMLSelectElement>('bk-currency');
-  cur.addEventListener('change', () => {
-    state.currency = cur.value as Currency;
-    persist();
-    render();
-    preview();
-  });
   for (const b of $('bk-line').querySelectorAll<HTMLButtonElement>('button')) {
     b.addEventListener('click', () => {
       line = b.dataset['v'] as typeof line;
@@ -397,7 +388,7 @@ export function mountBankroll(root: HTMLElement, storage: Storage = localStorage
         pendingImport = parseBackup(text);
         const n = pendingImport.entries.length;
         notice(
-          `El backup tiene <b>${plural(n, 'registro', 'registros')}</b> en ${esc(pendingImport.currency)}. ` +
+          `El backup tiene <b>${plural(n, 'registro', 'registros')}</b>. ` +
             `Importarlo <b>reemplaza</b> tus ${plural(state.entries.length, 'registro actual', 'registros actuales')}. ` +
             `<button type="button" class="btn danger" data-import="yes">Reemplazar</button> ` +
             `<button type="button" class="btn ghost" data-import="no">Cancelar</button>`,
@@ -473,7 +464,6 @@ export function mountBankroll(root: HTMLElement, storage: Storage = localStorage
       `<option value="all">Todo</option>` +
       months.map((m) => `<option value="${m}">${formatMonth(m)}</option>`).join('');
     periodSel.value = period;
-    cur.value = state.currency;
   }
 
   function renderBreakdown(): void {

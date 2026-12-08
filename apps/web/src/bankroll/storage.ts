@@ -3,12 +3,10 @@
  * del formato del prototipo (antes de pasar al monorepo).
  *
  * Formato guardado (clave `pk_bankroll`):
- *   { v: 2, currency: "USD", entries: Entry[] }
+ *   { v: 2, entries: Entry[] }   (montos en centavos de dólar)
  * El número de versión va adentro del dato para poder migrarlo sin adivinar.
  */
 import {
-  CURRENCIES,
-  type Currency,
   type Entry,
   KINDS,
   type Kind,
@@ -22,7 +20,6 @@ import {
 } from './model';
 
 export interface BankState {
-  currency: Currency;
   entries: Entry[];
 }
 
@@ -31,32 +28,22 @@ export interface Backup {
   kind: 'bankroll';
   v: 2;
   exportedAt: string;
-  currency: Currency;
   entries: Entry[];
 }
 
 const KEY = 'pk_bankroll';
-/** Claves del prototipo: un array de días con saldos en decimales, y la moneda como símbolo. */
+/** Clave del prototipo: un array de días con saldos en decimales. */
 const LEGACY_KEY = 'pk_bank';
-const LEGACY_CUR_KEY = 'pk_cur';
 
 export type IdFactory = () => string;
 const uuid: IdFactory = () => crypto.randomUUID();
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
-const isCurrency = (v: unknown): v is Currency => CURRENCIES.includes(v as Currency);
 const num = (v: unknown, fallback = 0) =>
   typeof v === 'number' && Number.isFinite(v) ? v : fallback;
 const optNum = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null);
 const str = (v: unknown, max = 1000) => (typeof v === 'string' ? v.slice(0, max) : '');
 const cents = (v: unknown) => Math.max(0, Math.round(num(v)));
-
-/** Moneda del prototipo ("$", "US$", "€", "ARS") a código ISO. "$" se asume dólar. */
-function legacyCurrency(v: unknown): Currency {
-  if (v === '€') return 'EUR';
-  if (v === 'ARS') return 'ARS';
-  return 'USD';
-}
 
 /** Un registro del formato actual, o null si no se puede reconstruir. */
 function parseEntry(v: unknown, newId: IdFactory): Entry | null {
@@ -162,7 +149,7 @@ function migrateLegacy(rows: unknown[], newId: IdFactory): Entry[] {
 
 /**
  * Lee el contenido de un backup. Acepta el formato actual y el del prototipo
- * (`{version: 1, currency: "$", bank: [...]}`). Tira un Error con un mensaje para mostrar.
+ * (`{version: 1, bank: [...]}`). Si traen moneda, se ignora: todo es en dólares. Tira un Error con un mensaje para mostrar.
  */
 export function parseBackup(text: string, newId: IdFactory = uuid): BankState {
   let data: unknown;
@@ -175,7 +162,6 @@ export function parseBackup(text: string, newId: IdFactory = uuid): BankState {
 
   if (data['v'] === 2 && Array.isArray(data['entries'])) {
     return {
-      currency: isCurrency(data['currency']) ? data['currency'] : 'USD',
       entries: sortEntries(
         data['entries'].map((e) => parseEntry(e, newId)).filter((e): e is Entry => e !== null),
       ),
@@ -183,7 +169,6 @@ export function parseBackup(text: string, newId: IdFactory = uuid): BankState {
   }
   if (Array.isArray(data['bank'])) {
     return {
-      currency: legacyCurrency(data['currency']),
       entries: migrateLegacy(data['bank'], newId),
     };
   }
@@ -198,7 +183,6 @@ export function toBackup(state: BankState, now = new Date()): Backup {
     kind: 'bankroll',
     v: 2,
     exportedAt: now.toISOString(),
-    currency: state.currency,
     entries: sortEntries(state.entries),
   };
 }
@@ -211,19 +195,18 @@ export function loadBank(storage: Storage = localStorage, newId: IdFactory = uui
     // Primera vez con la app nueva: si hay datos del prototipo en este navegador, se migran.
     const legacy = storage.getItem(LEGACY_KEY);
     if (legacy) {
-      const cur = storage.getItem(LEGACY_CUR_KEY);
-      const migrated = parseBackup(`{"bank":${legacy},"currency":${cur ?? 'null'}}`, newId);
+      const migrated = parseBackup(`{"bank":${legacy}}`, newId);
       saveBank(migrated, storage);
       return migrated;
     }
   } catch {
     // Dato corrupto: se empieza de cero. El original queda en storage hasta el próximo guardado.
   }
-  return { currency: 'USD', entries: [] };
+  return { entries: [] };
 }
 
 export function saveBank(state: BankState, storage: Storage = localStorage): void {
-  storage.setItem(KEY, JSON.stringify({ v: 2, currency: state.currency, entries: state.entries }));
+  storage.setItem(KEY, JSON.stringify({ v: 2, entries: state.entries }));
 }
 
 const TYPE_LABEL = { session: 'sesión', deposit: 'depósito', withdrawal: 'retiro' } as const;

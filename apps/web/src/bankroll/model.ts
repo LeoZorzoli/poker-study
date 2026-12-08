@@ -13,8 +13,8 @@
  * y, después de cientos de sesiones, los totales dejan de cuadrar.
  */
 
-export const CURRENCIES = ['USD', 'EUR', 'ARS'] as const;
-export type Currency = (typeof CURRENCIES)[number];
+/** Todo se registra en dólares: es la moneda en la que se juega en GGPoker. */
+export const CURRENCY = 'USD';
 
 export const KINDS = ['cash', 'torneo', 'sng', 'otro'] as const;
 export type Kind = (typeof KINDS)[number];

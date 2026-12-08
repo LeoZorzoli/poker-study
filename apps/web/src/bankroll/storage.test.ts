@@ -88,26 +88,22 @@ const LEGACY_BANK = [
 describe('guardar y cargar', () => {
   it('ida y vuelta', () => {
     const s = memStorage();
-    saveBank({ currency: 'EUR', entries: [deposit, session] }, s);
-    expect(loadBank(s, ids)).toEqual({ currency: 'EUR', entries: [deposit, session] });
+    saveBank({ entries: [deposit, session] }, s);
+    expect(loadBank(s, ids)).toEqual({ entries: [deposit, session] });
   });
 
   it('sin datos o con datos corruptos arranca vacío', () => {
-    expect(loadBank(memStorage(), ids)).toEqual({ currency: 'USD', entries: [] });
-    expect(loadBank(memStorage({ pk_bankroll: '{roto' }), ids)).toEqual({
-      currency: 'USD',
-      entries: [],
-    });
+    expect(loadBank(memStorage(), ids)).toEqual({ entries: [] });
+    expect(loadBank(memStorage({ pk_bankroll: '{roto' }), ids)).toEqual({ entries: [] });
   });
 });
 
 describe('migración del prototipo', () => {
-  const s = memStorage({ pk_bank: JSON.stringify(LEGACY_BANK), pk_cur: JSON.stringify('€') });
+  const s = memStorage({ pk_bank: JSON.stringify(LEGACY_BANK) });
   const st = loadBank(s, ids);
   const days = groupByDay(st.entries);
 
   it('la banca y el resultado de cada día quedan iguales', () => {
-    expect(st.currency).toBe('EUR');
     // Cierre de cada día = el "end" del prototipo; resultado = end − start − dep + wd.
     expect(days.map((d) => [d.date, d.balance, d.profit])).toEqual([
       ['2026-12-01', 11250, -750],
@@ -140,28 +136,22 @@ describe('migración del prototipo', () => {
 
 describe('backup', () => {
   it('el backup se vuelve a importar igual', () => {
-    const b = toBackup(
-      { currency: 'ARS', entries: [session, deposit] },
-      new Date('2026-12-08T12:00:00Z'),
-    );
+    const b = toBackup({ entries: [session, deposit] }, new Date('2026-12-08T12:00:00Z'));
     expect(b).toMatchObject({
       app: 'poker-study',
       kind: 'bankroll',
       v: 2,
       exportedAt: '2026-12-08T12:00:00.000Z',
     });
-    expect(parseBackup(JSON.stringify(b), ids)).toEqual({
-      currency: 'ARS',
-      entries: [deposit, session],
-    });
+    expect(parseBackup(JSON.stringify(b), ids)).toEqual({ entries: [deposit, session] });
   });
 
-  it('importa el backup del prototipo', () => {
+  it('importa el backup del prototipo e ignora su moneda: todo es en dólares', () => {
     const st = parseBackup(
       JSON.stringify({ version: 1, currency: 'US$', bank: LEGACY_BANK, stats: {} }),
       ids,
     );
-    expect(st.currency).toBe('USD');
+    expect(st).not.toHaveProperty('currency');
     expect(st.entries.filter(isSession)).toHaveLength(3);
   });
 
@@ -169,7 +159,6 @@ describe('backup', () => {
     const st = parseBackup(
       JSON.stringify({
         v: 2,
-        currency: 'XXX',
         entries: [
           { type: 'session', date: 'ayer' },
           { type: 'deposit', date: '2026-12-01', amount: 0 },
@@ -186,7 +175,6 @@ describe('backup', () => {
       }),
       ids,
     );
-    expect(st.currency).toBe('USD');
     expect(st.entries).toHaveLength(1);
     expect(st.entries[0]).toMatchObject({
       kind: 'otro',
