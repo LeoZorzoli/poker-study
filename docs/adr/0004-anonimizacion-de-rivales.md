@@ -21,7 +21,7 @@ GG ya oculta los nicks en algunas exportaciones, pero no dependemos de eso: el f
    - El número permite ver cuántas manos jugaste contra ese rival, sus estadísticas (VPIP, PFR, 3-bet...) y sus spots. El LLM también lo recibe, para poder decir "#12 ya te pagó tres 3-bets en esta sesión".
    - Fuera del navegador el número no significa nada: otro usuario tiene otra sal y otra numeración. Aun así **no se manda a la API ni a la telemetría**.
 5. **También se limpia el texto libre**: el chat de la mesa y cualquier línea que contenga un nick se reescribe con el alias o se descarta.
-6. **Los fixtures del repo se anonimizan antes del commit.** Un test de CI recorre los fixtures y falla si encuentra un nombre de jugador que no sea `Hero` o `Villano-<posición válida>`, con o sin `#n`.
+6. **Las manos reales no entran al repo, ni anonimizadas** (decisión del 2026-12-08). Los fixtures son manos inventadas con el formato de cada sala, y los historiales del usuario se prueban solo en local, desde `.hist/`, que está en `.gitignore`. Igual, un test de CI recorre los fixtures y falla si encuentra un nombre de jugador que no sea `Hero` o `Villano-<posición válida>`, con o sin `#n`.
 
 ## Consecuencias
 - ✅ Se pueden publicar el repo, los fixtures y la demo sin exponer a nadie.
