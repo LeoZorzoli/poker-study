@@ -1,10 +1,13 @@
 {
   "name": "@poker-study/web",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
+    "generate:hands": "tsx scripts/generate-hands.ts",
+    "predev": "tsx scripts/generate-hands.ts --if-missing",
     "dev": "vite",
+    "prebuild": "tsx scripts/generate-hands.ts",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
@@ -13,6 +16,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"

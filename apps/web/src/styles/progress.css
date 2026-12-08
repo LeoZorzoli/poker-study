@@ -1,0 +1,75 @@
+/* ---------- Progreso ---------- */
+.pr-bar .spacer {
+  flex: 1;
+}
+.progress-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.progress-grid .card-box {
+  margin-bottom: 0;
+}
+.card-box h3.sub {
+  margin-top: 16px;
+}
+#tab-progress .progress-grid {
+  margin-bottom: 14px;
+}
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(70px, 150px) 1fr 110px auto;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+.bar-row .bar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bar-row .bar-val {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bar-row .track {
+  height: 10px;
+  background: var(--panel-2);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.bar-row .fill {
+  height: 100%;
+  border-radius: 99px;
+}
+.bar-row .fill.good {
+  background: var(--good);
+}
+.bar-row .fill.fair {
+  background: var(--accent);
+}
+.bar-row .fill.bad {
+  background: var(--bad);
+}
+.mistakes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 420px;
+  overflow-y: auto;
+}
+.mistakes li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
