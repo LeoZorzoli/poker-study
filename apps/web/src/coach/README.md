@@ -56,6 +56,26 @@ Son las definiciones habituales de los trackers (HM2, PT4). Si Hero va all-in pr
 
 Un leak aparece con al menos 15 manos para comparar y 3 desvíos, y si el porcentaje pasa el umbral de su regla; al doble del umbral es "Importante". Cada uno trae el texto con los números de Hero, las manos más repetidas, "Cómo mejorar", el resultado de esas manos (lo que pasó, no EV) y, si el entrenador tiene ese spot, un botón para practicarlo desde la posición donde más pasa.
 
+## Análisis de cada mano y manos importantes
+
+`analysis.ts` es el análisis del **motor**, decisión por decisión. Reproduce la mano acción por acción y, en cada decisión de Hero, calcula:
+
+| Hecho | De dónde sale |
+|---|---|
+| Bote, lo que había que pagar, pot odds, tamaño de la apuesta en % del bote, SPR | La reproducción de la mano (aritmética) |
+| Posición respecto del rival y cuántos quedan | Las posiciones y quién se retiró |
+| Mano de Hero, proyectos y textura del board | `engine/evaluator.ts`, `engine/strength.ts`, `engine/texture.ts` |
+| Rango estimado del rival | `engine/villain.ts`: antes del flop según su línea (abrió, pagó, resubió…), después estrechado con cada acción |
+| Equidad de Hero contra ese rango | `engine/equity.ts` (Monte Carlo, exacta en el river). Solo mano a mano |
+
+Con esos hechos el motor da un **veredicto** (bien, dudosa o error) y un **patrón** cuando la decisión es clara: pagar sin el precio, tirar con el precio a favor, apostar por valor, semi-farol, etc. Los márgenes son amplios (por ejemplo, un pago es error si la equidad queda 8 puntos por debajo del precio), porque el rango del rival es una estimación.
+
+**Se juzga la decisión, no el resultado:** la equidad es contra el rango estimado, nunca contra las cartas que el rival mostró.
+
+`important.ts` agrupa las manos por patrón (errores, dudosas, aciertos) y suma los botes de 50 bb o más, ganados y perdidos. En la pestaña, **Manos importantes** muestra cada grupo con sus botes más grandes y la decisión clave en una línea. Tocando una mano se ve la tabla del análisis y el relato. La lista completa queda en **Todo el historial**.
+
+El análisis se calcula de a tandas de 40 manos, para no congelar la pantalla (~2 s para 1.300 manos), y se guarda en memoria. Lo que el motor no hace es explicar en lenguaje natural ni proponer cómo jugarla: eso lo va a hacer el coach con IA (sección 3), que va a recibir este mismo análisis como datos.
+
 ## Salas
 
 | Sala | Estado | Cómo se probó |

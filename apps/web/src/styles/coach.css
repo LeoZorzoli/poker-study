@@ -131,3 +131,121 @@
 .hs-meta {
   margin: 0 0 12px;
 }
+
+/* Manos importantes: grupos por patrón y análisis del motor */
+.an-group {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--muted);
+  border-radius: 8px;
+  margin-top: 8px;
+}
+.an-group.mistake {
+  border-left-color: var(--bad);
+}
+.an-group.doubtful {
+  border-left-color: var(--accent);
+}
+.an-group.good {
+  border-left-color: var(--good);
+}
+.an-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.an-group-head:hover {
+  background: var(--panel-2);
+}
+.an-group-head:focus-visible,
+.an-hand-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.an-kind {
+  min-width: 86px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.an-kind.mistake {
+  color: var(--bad);
+}
+.an-kind.doubtful {
+  color: var(--accent);
+}
+.an-kind.good {
+  color: var(--good);
+}
+.an-title {
+  flex: 1;
+  font-weight: 600;
+}
+.an-about {
+  margin: 0 12px 6px;
+}
+.an-group > .btn {
+  margin: 4px 12px 10px;
+}
+.an-hands {
+  padding: 0 6px 4px;
+}
+.an-hand-row {
+  display: grid;
+  grid-template-columns: 84px 52px 70px 150px 80px 1fr;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.an-hand-row:hover,
+.an-hand.open .an-hand-row {
+  background: var(--panel-2);
+}
+.an-line {
+  color: var(--muted);
+}
+.an-line b {
+  color: var(--text);
+}
+.an-detail {
+  padding: 4px 8px 10px;
+  background: var(--panel-2);
+}
+.an-box h4 {
+  margin: 6px 0;
+}
+.an-table td,
+.an-table th {
+  vertical-align: top;
+}
+.an-v {
+  font-weight: 600;
+}
+.an-v.good {
+  color: var(--good);
+}
+.an-v.doubtful {
+  color: var(--accent);
+}
+.an-v.mistake {
+  color: var(--bad);
+}
+@media (max-width: 760px) {
+  .an-hand-row {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .an-line {
+    grid-column: 1 / -1;
+  }
+}

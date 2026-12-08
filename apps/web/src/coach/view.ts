@@ -15,7 +15,10 @@ import {
   openDxDialog,
 } from '../ui/diagnosis';
 import { byId, cardsInline, esc } from '../ui/dom';
+import { analyzeHand, type HandAnalysis } from './analysis';
+import { analysisTable, groupHtml } from './analysis-view';
 import { describeHand } from './describe';
+import { type GroupId, type HandGroup, groupHands } from './important';
 import { findLeaks, type Leak, type LeakReport, type Strength } from './leaks';
 import { readHistoryFiles } from './files';
 import { parseHistory } from './parse';
@@ -146,6 +149,100 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
   let shown = PAGE;
   const open = new Set<string>();
   let confirmClear = false;
+  // Análisis del motor: se calcula de a tandas para no congelar la pantalla, y se guarda.
+  const analyses = new Map<string, HandAnalysis>();
+  let analysisRun = 0;
+  let groups: HandGroup[] | null = null;
+  const openGroups = new Set<GroupId>();
+  /** Manos abiertas dentro de "Manos importantes" (aparte de las de la lista completa). */
+  const openImportant = new Set<string>();
+  /** "Todo el historial" se muestra a pedido, o cuando se filtra desde otra tarjeta. */
+  let showAll = false;
+
+  /** Analiza las manos que faltan, de a 40, y dibuja los grupos al terminar. */
+  function ensureAnalysis(): void {
+    const pending = rows.filter((r) => !analyses.has(handKey(r.hand)));
+    if (!pending.length) {
+      if (!groups) groups = groupHands([...analyses.values()]);
+      return;
+    }
+    const run = ++analysisRun;
+    groups = null;
+    let i = 0;
+    const step = () => {
+      if (run !== analysisRun) return;
+      const end = Math.min(i + 40, pending.length);
+      for (; i < end; i++) {
+        const r = pending[i]!;
+        const k = handKey(r.hand);
+        analyses.set(
+          k,
+          analyzeHand(r.hand) ?? {
+            key: k,
+            position: r.position,
+            code: '',
+            potBb: 0,
+            resultBb: r.bb,
+            voluntary: false,
+            decisions: [],
+          },
+        );
+      }
+      if (i < pending.length) {
+        const done = rows.length - pending.length + i;
+        const p = root.querySelector('#an-progress');
+        if (p) p.textContent = `${Math.round((done / rows.length) * 100)} %`;
+        setTimeout(step, 0);
+      } else {
+        groups = groupHands([...analyses.values()]);
+        if (groups[0] && !openGroups.size) openGroups.add(groups[0].id);
+        renderImportant();
+      }
+    };
+    setTimeout(step, 0);
+  }
+
+  /** Detalle de una mano: el análisis del motor y el relato. */
+  function detailHtml(r: HandRow): string {
+    const a = analyses.get(handKey(r.hand));
+    return (a ? analysisTable(a) : '') + storyHtml(r.hand);
+  }
+
+  function importantBox(): string {
+    const head = '<h3>Manos importantes</h3>';
+    if (!groups)
+      return `${head}<p class="muted small">El motor está analizando tus manos, decisión por decisión… <b id="an-progress">0 %</b></p>`;
+    if (!groups.length)
+      return `${head}<p class="muted small">Todavía no hay manos que se destaquen. Con más manos van a aparecer los patrones.</p>`;
+    const byKey = new Map(rows.map((r) => [handKey(r.hand), r]));
+    const handRow = (k: string, line: string) => {
+      const r = byKey.get(k);
+      if (!r) return '';
+      const hero = r.hand.players.find((p) => p.hero);
+      const board = (r.hand.boards[0] ?? []).map(cardStr);
+      const isOpen = openImportant.has(k);
+      return `<div class="an-hand${isOpen ? ' open' : ''}">
+        <div class="an-hand-row" data-an-key="${esc(k)}" tabindex="0" role="button" aria-expanded="${isOpen}">
+          <span class="muted small">${shortTime(r.hand.playedAt)}</span>
+          <span>${r.position}</span>
+          <span>${cardsInline((hero?.cards ?? []).map(cardStr))}</span>
+          <span>${board.length ? cardsInline(board) : ''}</span>
+          <span class="${signCls(r.bb)}">${formatBb(r.bb)}</span>
+          <span class="an-line small">${line}</span>
+        </div>
+        ${isOpen ? `<div class="an-detail">${detailHtml(r)}</div>` : ''}
+      </div>`;
+    };
+    return (
+      `${head}<p class="small muted">El motor analizó cada decisión: el precio, tu equidad contra el rango estimado del rival y tu mano. Acá están agrupadas por lo que hiciste, con los botes más grandes primero. Tocá una mano para ver el análisis completo.</p>` +
+      groups.map((g) => groupHtml(g, analyses, handRow, openGroups.has(g.id))).join('')
+    );
+  }
+
+  function renderImportant(): void {
+    const box = root.querySelector('#an-important');
+    if (box) box.innerHTML = importantBox();
+  }
 
   function notice(html: string, kind: 'ok' | 'error' | 'ask' = 'ok'): void {
     const n = $('hs-notice');
@@ -246,6 +343,9 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
         .then(() => {
           rows = [];
           filter = { ...ALL_HANDS };
+          analyses.clear();
+          groups = null;
+          showAll = false;
           notice('Borraste el historial importado.');
           render();
         })
@@ -289,7 +389,7 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
           <td class="${signCls(r.bb)}">${formatBb(r.bb)}</td>
         </tr>`;
         return open.has(k)
-          ? `${row}<tr class="hs-detail"><td colspan="6">${storyHtml(r.hand)}</td></tr>`
+          ? `${row}<tr class="hs-detail"><td colspan="6">${detailHtml(r)}</td></tr>`
           : row;
       })
       .join('');
@@ -318,6 +418,7 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
     body.innerHTML =
       `<p class="hs-meta muted small"><b>${rows.length.toLocaleString('es-AR')}</b> manos · ${days.length} día${days.length === 1 ? '' : 's'} · ${tables} mesa${tables === 1 ? '' : 's'}</p>` +
       `<div class="card-box dx-box">${leaksBox()}</div>` +
+      `<div class="card-box" id="an-important">${importantBox()}</div>` +
       `<div class="card-box" id="hs-stats">${statsBox()}</div>` +
       `<div class="card-box"><h3>Sesiones</h3><div class="table-scroll"><table class="data-table hs-sessions">
         <thead><tr><th class="l">Día</th><th class="l">Horario</th><th>Mesas</th><th class="l">Stakes</th><th>Manos</th><th>Resultado (bb)</th></tr></thead>
@@ -331,7 +432,10 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
               <td class="${signCls(d.bb)}">${formatBb(d.bb)}</td></tr>`,
           )
           .join('')}</tbody></table></div></div>` +
-      `<div class="card-box" id="hs-hands-box"><h3>Manos</h3><div id="hs-hands">${handsTable()}</div></div>`;
+      `<div class="card-box" id="hs-hands-box"><div class="chart-head"><h3>Todo el historial</h3>
+        <button type="button" class="btn ghost" data-hs="toggle-all">${showAll ? 'Ocultar' : `Ver todo el historial (${rows.length.toLocaleString('es-AR')} manos)`}</button></div>
+        ${showAll ? `<div id="hs-hands">${handsTable()}</div>` : '<p class="muted small">Todas tus manos, con filtros por posición, stake y resultado.</p>'}</div>`;
+    ensureAnalysis();
   }
 
   function leaksBox(): string {
@@ -374,6 +478,7 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
     }
     filter = { ...ALL_HANDS, sort: 'worst', only: { label: leak.title, keys: new Set(leak.keys) } };
     shown = PAGE;
+    showAll = true;
     render();
     root.querySelector('#hs-hands-box')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
@@ -451,7 +556,39 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
       $('hs-stats').innerHTML = statsBox();
       return;
     }
+    const groupBtn = t.closest<HTMLElement>('[data-group]');
+    if (groupBtn) {
+      const id = groupBtn.dataset['group'] as GroupId;
+      if (openGroups.has(id)) openGroups.delete(id);
+      else openGroups.add(id);
+      renderImportant();
+      return;
+    }
+    const groupAll = t.closest<HTMLElement>('[data-group-all]');
+    if (groupAll) {
+      const g = groups?.find((x) => x.id === groupAll.dataset['groupAll']);
+      if (!g) return;
+      filter = { ...ALL_HANDS, sort: 'pot', only: { label: g.title, keys: new Set(g.keys) } };
+      shown = PAGE;
+      showAll = true;
+      render();
+      root.querySelector('#hs-hands-box')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    const anRow = t.closest<HTMLElement>('[data-an-key]');
+    if (anRow) {
+      const k = anRow.dataset['anKey'] ?? '';
+      if (openImportant.has(k)) openImportant.delete(k);
+      else openImportant.add(k);
+      renderImportant();
+      return;
+    }
     const act = t.closest<HTMLElement>('[data-hs]')?.dataset['hs'];
+    if (act === 'toggle-all') {
+      showAll = !showAll;
+      render();
+      return;
+    }
     if (act === 'more') {
       shown += PAGE;
       renderHands();
@@ -479,6 +616,7 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
       const date = session.dataset['date'] ?? 'all';
       filter = { ...filter, date: filter.date === date ? 'all' : date };
       shown = PAGE;
+      showAll = true;
       render();
       root.querySelector('#hs-hands-box')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
@@ -492,7 +630,9 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
     }
   });
   body.addEventListener('keydown', (e) => {
-    const row = (e.target as HTMLElement).closest<HTMLElement>('.hs-row, .hs-session');
+    const row = (e.target as HTMLElement).closest<HTMLElement>(
+      '.hs-row, .hs-session, [data-an-key]',
+    );
     if (row && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
       row.click();
