@@ -127,3 +127,69 @@
 .hs-tip[hidden] {
   display: none;
 }
+
+/* Dónde mejorar */
+.hs-leaks > p {
+  margin: 4px 0 12px;
+}
+.hs-leak {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+}
+.hs-leak.strong {
+  border-left-color: var(--bad);
+}
+.hs-leak p {
+  margin: 6px 0;
+}
+.hs-leak-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.hs-leak-head h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+.hs-sev {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+.hs-leak.strong .hs-sev {
+  color: var(--bad);
+}
+.hs-how {
+  color: var(--text);
+}
+.hs-leak code {
+  font-size: 0.8rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg);
+}
+.hs-leak-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.hs-good-title {
+  margin: 14px 0 4px;
+}
+.hs-good {
+  margin: 0 0 10px;
+  padding-left: 0;
+  list-style: none;
+}
+.hs-good li::before {
+  content: '✓ ';
+  color: var(--good);
+  font-weight: 700;
+}

@@ -2,11 +2,12 @@
  * Pestaña Historial: importar historiales (.zip/.txt), ver el resultado, las sesiones, los
  * desgloses y cada mano con su relato. Las manos quedan en IndexedDB y no salen del navegador.
  */
-import { ALL_POSITIONS, cardStr } from '../engine';
+import { ALL_POSITIONS, cardStr, type Position } from '../engine';
 import { formatDate } from '../bankroll/model';
 import { drawLine, type Point } from '../ui/chart';
 import { byId, cardsInline, esc } from '../ui/dom';
 import { describeHand } from './describe';
+import { findLeaks, type Leak, type LeakReport } from './leaks';
 import { readHistoryFiles } from './files';
 import { parseHistory } from './parse';
 import { SUPPORTED_SITES } from './sites';
@@ -150,7 +151,12 @@ export interface HistoryView {
   refresh(): void;
 }
 
-export function mountHistory(root: HTMLElement): HistoryView {
+export interface HistoryOptions {
+  /** Lleva al entrenador a practicar ese spot (lo conecta main cuando el entrenador cargó). */
+  practice?: (f: { pos: Position; type: 'rfi' | 'vso' }) => void;
+}
+
+export function mountHistory(root: HTMLElement, options: HistoryOptions = {}): HistoryView {
   root.innerHTML = TEMPLATE;
   mountTips(root);
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => byId<T>(id, root);
@@ -160,6 +166,7 @@ export function mountHistory(root: HTMLElement): HistoryView {
   let filter: HandFilter = { ...ALL_HANDS };
   let unit: Unit = 'money';
   let statsBy: 'position' | 'stake' = 'position';
+  let report: LeakReport | null = null;
   let shown = PAGE;
   const open = new Set<string>();
   let confirmClear = false;
@@ -297,6 +304,7 @@ export function mountHistory(root: HTMLElement): HistoryView {
     const day = filter.date === 'all' ? '' : formatDate(filter.date);
     const head = `<div class="filters hs-filters">
       ${day ? `<span class="chip">Sesión del ${day} <button type="button" class="small-btn" data-hs="all-days">Ver todas</button></span>` : ''}
+      ${filter.only ? `<span class="chip">${esc(filter.only.label)} <button type="button" class="small-btn" data-hs="all-leak">Ver todas</button></span>` : ''}
       <label>Posición <select data-f="position">${opt('all', 'Todas', filter.position)}${ALL_POSITIONS.map((p) => opt(p, p, filter.position)).join('')}</select></label>
       <label>Stake <select data-f="stake">${opt('all', 'Todos', filter.stake)}${stakes.map((g) => opt(g.key, g.label, filter.stake)).join('')}</select></label>
       <label>Resultado <select data-f="result">${opt('all', 'Todas', filter.result)}${opt('won', 'Ganadas', filter.result)}${opt('lost', 'Perdidas', filter.result)}</select></label>
@@ -368,6 +376,7 @@ export function mountHistory(root: HTMLElement): HistoryView {
         <div class="seg" id="hs-unit" role="group" aria-label="Unidad">
           <button type="button" data-v="money" class="${unit === 'money' && canMoney ? 'active' : ''}"${canMoney ? '' : ' disabled'}>${t.currency === 'chips' ? 'Fichas' : 'Plata'}</button><button type="button" data-v="bb" class="${unit === 'bb' || !canMoney ? 'active' : ''}">bb</button>
         </div></div><div class="chart" id="hs-chart"></div></div>` +
+      `<div class="card-box hs-leaks">${leaksBox()}</div>` +
       `<div class="card-box" id="hs-stats">${statsBox()}</div>` +
       `<div class="progress-grid">` +
       `<div class="card-box"><h3>Por stake</h3>${groupTable(byStake(rows), 'Stake')}</div>` +
@@ -388,6 +397,35 @@ export function mountHistory(root: HTMLElement): HistoryView {
           .join('')}</tbody></table></div></div>` +
       `<div class="card-box" id="hs-hands-box"><h3>Manos</h3><div id="hs-hands">${handsTable()}</div></div>`;
     drawChart();
+  }
+
+  function leaksBox(): string {
+    report = findLeaks(rows);
+    const r = report;
+    const intro = r.checked
+      ? `Revisé ${r.checked.toLocaleString('es-AR')} decisiones antes del flop contra los rangos del entrenador: coincidiste en el <b>${Math.round((r.matched / r.checked) * 100)} %</b>.`
+      : 'Todavía no hay decisiones antes del flop para revisar.';
+    const leak = (l: Leak) => {
+      const sev = l.severity === 'strong' ? 'Importante' : 'A mejorar';
+      const result = `resultado de esas manos: ${formatBb(l.bb)}`;
+      const practice =
+        l.practice && options.practice
+          ? `<button type="button" class="btn ghost" data-leak="${l.id}" data-do="practice">Practicar ${l.practice.type === 'rfi' ? 'aperturas' : 'defensa ante apertura'} desde ${l.practice.pos}</button>`
+          : '';
+      return `<article class="hs-leak ${l.severity}">
+        <div class="hs-leak-head"><span class="hs-sev">${sev}</span><h4>${esc(l.title)}</h4>
+          <span class="muted small">${l.hits} de ${l.base} · <span class="${signCls(l.bb)}">${result}</span></span></div>
+        <p>${esc(l.what)}</p>
+        <p class="hs-how"><b>Cómo mejorar:</b> ${esc(l.how)}</p>
+        ${l.examples.length ? `<p class="small muted">Manos: ${l.examples.map((e) => `<code>${esc(e)}</code>`).join(' ')}</p>` : ''}
+        <div class="hs-leak-actions"><button type="button" class="btn ghost" data-leak="${l.id}" data-do="hands">Ver esas ${l.keys.length} manos</button>${practice}</div>
+      </article>`;
+    };
+    return `<h3>Dónde mejorar</h3>
+      <p class="small">${intro}</p>
+      ${r.leaks.length ? r.leaks.map(leak).join('') : '<p class="muted">No encontré errores que se repitan. Con más manos el diagnóstico es más confiable.</p>'}
+      ${r.good.length ? `<h4 class="hs-good-title">Lo que hacés bien</h4><ul class="hs-good">${r.good.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}
+      <p class="small muted">La referencia son los rangos del entrenador: una guía simple para cash de límites bajos, no un solver. Un leak aparece cuando el mismo error se repite (al menos 3 veces, con 15 manos o más para comparar). El resultado de esas manos es lo que pasó, no lo que se esperaba ganar: sirve como pista, no como prueba.</p>`;
   }
 
   function statsBox(): string {
@@ -448,6 +486,30 @@ export function mountHistory(root: HTMLElement): HistoryView {
     if (act === 'more') {
       shown += PAGE;
       renderHands();
+      return;
+    }
+    if (act === 'all-leak') {
+      filter = { ...filter, only: null };
+      shown = PAGE;
+      renderHands();
+      return;
+    }
+    const leakBtn = t.closest<HTMLElement>('[data-leak]');
+    if (leakBtn) {
+      const leak = report?.leaks.find((l) => l.id === leakBtn.dataset['leak']);
+      if (!leak) return;
+      if (leakBtn.dataset['do'] === 'practice' && leak.practice) {
+        options.practice?.(leak.practice);
+        return;
+      }
+      filter = {
+        ...ALL_HANDS,
+        sort: 'worst',
+        only: { label: leak.title, keys: new Set(leak.keys) },
+      };
+      shown = PAGE;
+      render();
+      root.querySelector('#hs-hands-box')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
     if (act === 'all-days') {
