@@ -331,3 +331,28 @@ a {
   padding: 3px 8px;
   font-size: 12.5px;
 }
+
+/* Tablas de datos: banca e historial de manos */
+.table-scroll {
+  overflow-x: auto;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.data-table th,
+.data-table td {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+.data-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+.data-table .l {
+  text-align: left;
+}
