@@ -4,6 +4,7 @@
  */
 import { ALL_POSITIONS, type Position } from '../engine';
 import { netResult } from './results';
+import { handStats, type HandStats } from './stats';
 import type { ParsedHand } from './types';
 
 /** Una mano con su resultado ya calculado, para no recalcularlo en cada filtro. */
@@ -14,12 +15,20 @@ export interface HandRow {
   /** Resultado de Hero en ciegas grandes. */
   bb: number;
   position: Position;
+  /** Qué estadísticas tuvo y cumplió Hero en esta mano (VPIP, PFR…). */
+  stats: HandStats;
 }
 
 export const rowOf = (hand: ParsedHand): HandRow => {
   const net = netResult(hand, hand.heroSeat);
   const hero = hand.players.find((p) => p.seat === hand.heroSeat);
-  return { hand, net, bb: net / hand.stakes.bb, position: hero?.position ?? 'BB' };
+  return {
+    hand,
+    net,
+    bb: net / hand.stakes.bb,
+    position: hero?.position ?? 'BB',
+    stats: handStats(hand),
+  };
 };
 
 /** De la más vieja a la más nueva (la sala escribe la fecha como texto ordenable). */
