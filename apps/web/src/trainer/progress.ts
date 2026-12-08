@@ -35,6 +35,19 @@ export function loadProgress(storage: Storage = localStorage): ProgressStats {
   return { ans: [], hands: {} };
 }
 
+/** Vacía el progreso en el lugar: el entrenador y la pestaña Progreso comparten el mismo objeto. */
+export function resetProgress(stats: ProgressStats): void {
+  stats.ans.length = 0;
+  for (const k of Object.keys(stats.hands)) delete stats.hands[Number(k)];
+}
+
+/** Reemplaza el progreso en el lugar con el de `src` (al importar un backup). */
+export function replaceProgress(stats: ProgressStats, src: ProgressStats): void {
+  resetProgress(stats);
+  stats.ans.push(...src.ans);
+  Object.assign(stats.hands, src.hands);
+}
+
 export function saveProgress(stats: ProgressStats, storage: Storage = localStorage): void {
   storage.setItem(KEY, JSON.stringify(stats));
 }
