@@ -5,6 +5,7 @@
  * y se descarga entera al abrir el entrenador.
  */
 import type { Position, TableSize } from '../engine';
+import type { PlayerAction } from '../ui/actions';
 
 /** 0 preflop · 1 flop · 2 turn · 3 river */
 export type Street = 0 | 1 | 2 | 3;
@@ -19,7 +20,7 @@ export type DealEvent = ['', 'deal', 1 | 2 | 3];
 export type HandEvent = ActionEvent | DealEvent;
 
 /** Opciones que puede elegir Hero en una decisión. */
-export type Option = 'fold' | 'call' | 'raise' | '3bet' | 'check' | 'bet';
+export type Option = PlayerAction;
 
 /** Situación preflop: rfi = le foldean hasta Hero · vso = Hero enfrenta una apertura. */
 export type SpotType = 'rfi' | 'vso';

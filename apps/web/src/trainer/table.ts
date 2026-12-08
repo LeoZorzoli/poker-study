@@ -124,15 +124,6 @@ export function gradeAnswer(node: DecisionNode, choice: Option): Grade {
   return node.ok.includes(choice) ? 1 : 0;
 }
 
-export const ACT_LABEL: Readonly<Record<Option, string>> = {
-  fold: 'Fold',
-  call: 'Call',
-  raise: 'Raise',
-  '3bet': '3-Bet',
-  check: 'Check',
-  bet: 'Bet',
-};
-
 /** Atajo de teclado → opción, según las opciones disponibles en la decisión. */
 export function optionForKey(key: string, opts: readonly Option[]): Option | null {
   const has = (o: Option) => opts.includes(o);

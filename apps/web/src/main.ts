@@ -1,6 +1,8 @@
 import './styles/base.css';
 import './styles/trainer.css';
+import './styles/ranges.css';
 import { buildLabel } from './lib/build-info';
+import { mountRanges } from './ranges/view';
 import { loadHands } from './trainer/hands-file';
 import { mountTrainer } from './trainer/view';
 import { byId, esc } from './ui/dom';
@@ -16,10 +18,6 @@ const TABS: { id: TabId; label: string }[] = [
 
 /** Pestañas que llegan en los próximos hitos de la sección 1 (docs/ROADMAP.md). */
 const COMING: Partial<Record<TabId, { milestone: string; text: string }>> = {
-  ranges: {
-    milestone: '1.3',
-    text: 'Tablas de apertura y defensa por posición para 6, 8 y 9 jugadores, con quiz.',
-  },
   progress: {
     milestone: '1.5',
     text: 'Tus estadísticas del entrenador y repaso de errores. Tus respuestas ya se están guardando.',
@@ -61,6 +59,8 @@ for (const [id, info] of Object.entries(COMING)) {
     <p class="small">Llega en el hito ${info.milestone} del <a href="https://github.com/LeoZorzoli/poker-study/blob/develop/docs/ROADMAP.md">roadmap</a>.</p>
   </div>`;
 }
+
+mountRanges(byId('tab-ranges'));
 
 const trainer = byId('tab-trainer');
 trainer.innerHTML = '<div class="loading">Cargando la base de manos…</div>';
