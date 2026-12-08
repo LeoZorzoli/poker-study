@@ -10,3 +10,5 @@ export * from './ranges';
 export * from './positions';
 export * from './preflop';
 export * from './equity';
+export * from './texture';
+export * from './villain';

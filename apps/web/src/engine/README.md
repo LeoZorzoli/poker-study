@@ -11,6 +11,8 @@ Fuente de verdad de todas las cuentas de la app ([ADR 0002](../../../../docs/adr
 | `positions.ts` | Posiciones de mesas de 6, 8 y 9 |
 | `preflop.ts` | Rangos de apertura por posición y defensa ante aperturas |
 | `equity.ts` | Equidad contra un rango ponderado (exacta en el river, Monte Carlo antes) y pot odds |
+| `villain.ts` | Rango estimado del rival: antes del flop según su línea (abrió, pagó, resubió…) y estrechado con cada acción después |
+| `texture.ts` | Textura del board: pareado, color o escalera posibles, proyectos, seco |
 | `rng.ts` | Aleatorio con semilla, para resultados reproducibles |
 
 ## Uso

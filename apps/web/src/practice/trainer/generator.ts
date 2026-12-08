@@ -26,6 +26,8 @@ import {
   defenseAction,
   draws,
   equityVsRange,
+  isDraw,
+  narrowRange,
   evaluate,
   handCode,
   handName,
@@ -95,52 +97,6 @@ function heroDesc(hole: Hole, board: Card[]) {
   const dt = drawTxt(d);
   if (dt) txt += ` Además: ${dt}.`;
   return { txt, cls, draw: d.flush || d.oesd };
-}
-
-function isDraw(hole: Hole, board: Card[]): boolean {
-  const d = draws(hole, board);
-  return d.flush || d.oesd;
-}
-
-/**
- * Estrecha el rango del rival según lo que hizo: si apuesta, pesan más sus manos fuertes;
- * si pasa, pesan menos. Los combos que chocan con el board quedan en 0.
- */
-function updateRange(range: WeightedCombo[], board: Card[], action: 'bet' | 'call' | 'check') {
-  for (const r of range) {
-    if (r.weight <= 0) continue;
-    if (board.some((c) => r.cards[0] === c || r.cards[1] === c)) {
-      r.weight = 0;
-      continue;
-    }
-    const cls = strengthClass(r.cards, board);
-    const dr = isDraw(r.cards as Hole, board);
-    const f =
-      action === 'bet'
-        ? cls >= 3
-          ? 1
-          : cls === 2
-            ? 0.9
-            : dr
-              ? 0.8
-              : cls === 1
-                ? 0.5
-                : 0.25
-        : action === 'call'
-          ? cls >= 2
-            ? 1
-            : dr
-              ? 0.8
-              : cls === 1
-                ? 0.7
-                : 0.1
-          : cls >= 3
-            ? 0.4
-            : cls === 2
-              ? 0.7
-              : 1;
-    r.weight *= f;
-  }
 }
 
 /** Genera manos con un único generador aleatorio compartido (el orden de las llamadas importa). */
@@ -497,10 +453,10 @@ export class HandGenerator {
         villainBet = villainOpenAct(b, s);
         if (villainBet) {
           ev(villainPos, 'b', villainBet);
-          updateRange(range, b, 'bet');
+          narrowRange(range, b, 'bet');
         } else {
           ev(villainPos, 'x');
-          updateRange(range, b, 'check');
+          narrowRange(range, b, 'check');
         }
       } else {
         const dOpen = decideOpen(s, b);
@@ -509,7 +465,7 @@ export class HandGenerator {
           node(s, ['check', 'bet'], 'bet', dOpen.ok, dOpen.why, [hp, 'b', hb], { eq: dOpen.e });
           if (villainRespond(b, s, false)) {
             ev(villainPos, 'c', Math.min(hb, st.stack[villainPos] + st.bets[villainPos]));
-            updateRange(range, b, 'call');
+            narrowRange(range, b, 'call');
           } else {
             ev(villainPos, 'f');
             ended = 'vfold';
@@ -520,10 +476,10 @@ export class HandGenerator {
         villainBet = villainOpenAct(b, s);
         if (villainBet) {
           ev(villainPos, 'b', villainBet);
-          updateRange(range, b, 'bet');
+          narrowRange(range, b, 'bet');
         } else {
           ev(villainPos, 'x');
-          updateRange(range, b, 'check');
+          narrowRange(range, b, 'check');
           continue;
         }
       }
@@ -563,7 +519,7 @@ export class HandGenerator {
           node(s, ['check', 'bet'], 'bet', dO.ok, dO.why, [hp, 'b', hb], { eq: dO.e });
           if (villainRespond(b, s, false)) {
             ev(villainPos, 'c', Math.min(hb, st.stack[villainPos] + st.bets[villainPos]));
-            updateRange(range, b, 'call');
+            narrowRange(range, b, 'call');
           } else {
             ev(villainPos, 'f');
             ended = 'vfold';
