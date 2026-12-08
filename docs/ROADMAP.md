@@ -18,7 +18,7 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho
 | 1.2 | `feat/entrenador` | Entrenador de manos completas + generador de la base de 3000 manos | ✅ |
 | 1.3 | `feat/rangos` | Visor de rangos (apertura y defensa), mini mesa y quiz | ✅ |
 | 1.4 | `feat/banca` | Registro de banca (sesiones de cash y torneos, depósitos y retiros, agrupados por día), indicadores, gráficos y export/import | ✅ |
-| 1.5 | `feat/progreso` | Estadísticas del entrenador y repaso de errores | 🟨 |
+| 1.5 | `feat/progreso` | Estadísticas del entrenador y repaso de errores | ✅ |
 
 ## Sección 2 — Historiales de GGPoker (sin LLM) → `v0.3.0`
 | # | Rama | Hito | Estado |
