@@ -30,7 +30,7 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho
 | 2.5 | `feat/tres-pestanas` | Tres secciones con un rol cada una: **Práctica** (Entrenar, Progreso y Rangos), **Coach** (el historial importado, con lo que hacés bien y mal) y **Banca** (la plata, cargada a mano). Coach no trae plata de la sala: los resultados van en bb | ✅ |
 | 2.6 | `feat/practica-diagnostico` | "Dónde mejorar" en Práctica → Progreso: cada respuesta guarda lo que elegiste, y los errores que repetís en el entrenador (abrir fuera de rango, pagar sin el precio, pasar con manos de valor…) salen con tus números, una enseñanza por spot, el repaso de esas manos y la práctica del spot; también lo que hacés bien | ✅ |
 | 2.7 | `feat/analisis-manos` | El motor analiza cada mano de Coach, decisión por decisión: bote, pot odds, tamaño de apuesta, SPR, posición, textura del board, rango estimado del rival según su línea y tu equidad contra ese rango, con un veredicto. **Manos importantes** agrupadas por patrón (errores, dudosas, aciertos y botes grandes) y **Todo el historial** aparte | ✅ |
-| 2.8 | `feat/replayer` | Replayer en Coach: cada mano en la mesa, acción por acción, con el análisis del motor en cada decisión tuya; repaso de las manos de un leak o de un grupo de manos importantes, arrancando cada una donde te desviaste | 🟨 |
+| 2.8 | `feat/replayer` | Replayer en Coach: cada mano en la mesa, acción por acción, con el análisis del motor en cada decisión tuya; repaso de las manos de un leak o de un grupo de manos importantes, arrancando cada una donde te desviaste; glosario con burbuja para los términos de póker | ✅ |
 
 ## Sección 3 — Coach con LLM en el navegador → `v0.4.0`
 | # | Rama | Hito | Estado |
