@@ -22,9 +22,22 @@ import {
 } from '../llm';
 import { byId, esc } from '../ui/dom';
 
-const TEST_PROMPT = 'Explicame en dos frases qué es un gutshot en el póker.';
-const SYSTEM =
-  'Sos un coach de póker Texas Hold’em No Limit. Respondés en español rioplatense, claro y breve.';
+/**
+ * Una mano inventada con su análisis, como lo arma el motor: la prueba es ver cómo la comenta
+ * el modelo, igual que va a comentar tus manos (3.7). No se le hacen preguntas libres.
+ */
+const EXAMPLE_FACTS = [
+  'Hero en BB con 9♥ 8♥, 100 bb efectivos.',
+  'Preflop: Villano-BTN abrió a 2,5 bb (rango estimado: ~46 % de las manos). Hero pagó.',
+  'Flop K♠ 7♣ 2♦ (board seco), bote 5,5 bb: Hero pasó, Villano-BTN apostó 1,8 bb, Hero pagó.',
+  'Turn 5♠, bote 9,1 bb: Hero pasó, Villano-BTN apostó 6 bb.',
+  'Decisión de Hero: pagó 6 bb. Bote 15,1 bb. El precio pedía 28 %. Equidad de Hero contra el rango estimado de Villano-BTN: ~12 % (carta alta 9 + gutshot). SPR 6,2, fuera de posición.',
+  'Veredicto del motor: Error (pagó sin el precio).',
+];
+const EXAMPLE_TASK = `Comentá esta decisión de Hero: qué estuvo mal y qué convenía hacer.
+
+Análisis del motor:
+${EXAMPLE_FACTS.map((f) => `- ${f}`).join('\n')}`;
 
 export function mountAiPanel(host: HTMLElement): void {
   host.innerHTML = `<details class="card-box ai-panel" id="ai-panel">
@@ -32,6 +45,8 @@ export function mountAiPanel(host: HTMLElement): void {
     <div id="ai-body"><p class="muted small">Revisando qué soporta tu navegador…</p></div>
   </details>`;
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => byId<T>(id, host);
+  /** Lo que puede no estar dibujado (la prueba solo existe con el modelo listo). */
+  const q = <T extends HTMLElement = HTMLElement>(id: string) => host.querySelector<T>(`#${id}`);
   const llm = getLlm();
 
   let caps: Capabilities | null = null;
@@ -117,15 +132,15 @@ export function mountAiPanel(host: HTMLElement): void {
           : '';
     const test = readyHere
       ? `<div class="ai-test">
-          <label class="small muted" for="ai-prompt">Probalo:</label>
-          <div class="ai-test-row"><input id="ai-prompt" type="text" value="${esc(TEST_PROMPT)}">
-          <button type="button" class="btn primary" data-ai="${testing ? 'stop' : 'test'}">${testing ? 'Detener' : 'Preguntar'}</button></div>
+          <div class="ai-test-row"><span class="small">Probalo con una mano de ejemplo (inventada): el modelo comenta el análisis del motor, como va a comentar tus manos.</span>
+          <button type="button" class="btn primary" data-ai="${testing ? 'stop' : 'test'}">${testing ? 'Detener' : 'Comentar la mano'}</button></div>
+          <ul class="ai-facts small muted">${EXAMPLE_FACTS.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
           <div class="ai-answer" id="ai-answer" aria-live="polite"></div>
           <div class="muted small" id="ai-stats"></div>
         </div>`
       : '';
-    const keep = s.kind === 'ready' ? ($('ai-answer')?.innerHTML ?? '') : '';
-    const keepStats = s.kind === 'ready' ? ($('ai-stats')?.innerHTML ?? '') : '';
+    const keep = s.kind === 'ready' ? (q('ai-answer')?.innerHTML ?? '') : '';
+    const keepStats = s.kind === 'ready' ? (q('ai-stats')?.innerHTML ?? '') : '';
     body.innerHTML = `
       <p class="small">${esc(rec.reason)}</p>
       <p class="muted small">${capsLine(caps)}</p>
@@ -134,8 +149,10 @@ export function mountAiPanel(host: HTMLElement): void {
       ${progress}
       ${test}
       <p class="muted small">El modelo se baja una sola vez (de Hugging Face) y queda guardado en tu navegador. Corre en tu placa de video: tus manos no salen de tu computadora.</p>`;
-    if (keep && $('ai-answer')) $('ai-answer').innerHTML = keep;
-    if (keepStats && $('ai-stats')) $('ai-stats').innerHTML = keepStats;
+    const ans = q('ai-answer');
+    if (keep && ans) ans.innerHTML = keep;
+    const st = q('ai-stats');
+    if (keepStats && st) st.innerHTML = keepStats;
   }
 
   async function refreshCache(): Promise<void> {
@@ -145,41 +162,41 @@ export function mountAiPanel(host: HTMLElement): void {
   }
 
   async function runTest(): Promise<void> {
-    const input = $<HTMLInputElement>('ai-prompt');
-    const q = input.value.trim() || TEST_PROMPT;
     testing = new AbortController();
     render();
-    $<HTMLInputElement>('ai-prompt').value = q;
-    const out = () => $('ai-answer');
-    out().textContent = '';
-    $('ai-stats').textContent = 'Pensando…';
+    const setAnswer = (t: string) => {
+      const el = q('ai-answer');
+      if (el) el.textContent = t;
+    };
+    const setStats = (t: string) => {
+      const el = q('ai-stats');
+      if (el) el.textContent = t;
+    };
+    setAnswer('');
+    setStats('Pensando…');
+    let answer = '';
+    let stats = '';
     try {
       const r = await llm.chat(
-        [
-          { role: 'system', content: SYSTEM },
-          { role: 'user', content: q },
-        ],
+        // El runtime agrega solo la base (quién es y cómo comenta, `llm/system.ts`).
+        [{ role: 'user', content: EXAMPLE_TASK }],
         {
           maxTokens: 300,
           temperature: 0.6,
           signal: testing.signal,
-          onToken: (_, text) => {
-            if (out()) out().textContent = text;
-          },
+          onToken: (_, text) => setAnswer(text),
         },
       );
-      if (out()) out().textContent = r.text;
+      answer = r.text;
       const tps = r.tokens ? ` · ${(r.tokens / (r.ms / 1000)).toFixed(1)} tokens/s` : '';
-      $('ai-stats').textContent =
-        `${(r.ms / 1000).toFixed(1)} s${r.tokens ? ` · ${r.tokens} tokens` : ''}${tps}`;
+      stats = `${(r.ms / 1000).toFixed(1)} s${r.tokens ? ` · ${r.tokens} tokens` : ''}${tps}`;
     } catch (err) {
-      $('ai-stats').textContent =
-        `No respondió: ${err instanceof Error ? err.message : String(err)}`;
+      stats = `No respondió: ${err instanceof Error ? err.message : String(err)}`;
     } finally {
       testing = null;
-      const keepQ = q;
       render();
-      if ($('ai-prompt')) $<HTMLInputElement>('ai-prompt').value = keepQ;
+      if (answer) setAnswer(answer);
+      setStats(stats);
     }
   }
 
@@ -215,13 +232,6 @@ export function mountAiPanel(host: HTMLElement): void {
       confirmDelete = false;
       if (llm.state.kind === 'ready' && llm.state.modelId === id) llm.unload();
       void deleteCachedModel(id).then(refreshCache, refreshCache);
-    }
-  });
-
-  host.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && (e.target as HTMLElement).id === 'ai-prompt' && !testing) {
-      e.preventDefault();
-      void runTest();
     }
   });
 
