@@ -15,10 +15,11 @@ import {
   openDxDialog,
 } from '../ui/diagnosis';
 import { byId, cardsInline, esc } from '../ui/dom';
-import { analyzeHand, type HandAnalysis } from './analysis';
+import { analyzeHand, type HandAnalysis, type PatternId } from './analysis';
 import { analysisTable, groupHtml } from './analysis-view';
 import { describeHand } from './describe';
 import { type GroupId, type HandGroup, groupHands } from './important';
+import { mountReplayer } from './replayer-view';
 import { findLeaks, type Leak, type LeakReport, type Strength } from './leaks';
 import { readHistoryFiles } from './files';
 import { parseHistory } from './parse';
@@ -65,47 +66,6 @@ const statCell = (s: PlayerStats, k: (typeof STAT_KEYS)[number]) => {
   return `<td class="${r.opp < FEW ? 'hs-few' : ''}" data-tip="${r.hit} de ${r.opp}${r.opp < FEW ? ' · todavía es poca muestra' : ''}">${Math.round(r.value * 100)}%</td>`;
 };
 
-/**
- * Burbuja de ayuda para los elementos con `data-tip`: aparece al pasar el mouse o al enfocarlos
- * (con el teclado o tocándolos). Es una sola, con posición fija, para que no la corte el scroll
- * horizontal de las tablas.
- */
-function mountTips(root: HTMLElement): void {
-  const tip = document.createElement('div');
-  tip.className = 'hs-tip';
-  tip.setAttribute('role', 'tooltip');
-  tip.hidden = true;
-  root.append(tip);
-  const show = (el: HTMLElement) => {
-    tip.textContent = el.dataset['tip'] ?? '';
-    tip.hidden = false;
-    const r = el.getBoundingClientRect();
-    const w = tip.offsetWidth;
-    const h = tip.offsetHeight;
-    const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
-    const above = r.top - h - 8;
-    tip.style.left = `${left}px`;
-    tip.style.top = `${above >= 8 ? above : r.bottom + 8}px`;
-  };
-  const hide = () => {
-    tip.hidden = true;
-  };
-  const target = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>('[data-tip]');
-  root.addEventListener('mouseover', (e) => {
-    const el = target(e);
-    if (el) show(el);
-  });
-  root.addEventListener('mouseout', (e) => {
-    if (target(e)) hide();
-  });
-  root.addEventListener('focusin', (e) => {
-    const el = target(e);
-    if (el) show(el);
-  });
-  root.addEventListener('focusout', hide);
-  window.addEventListener('scroll', hide, { passive: true });
-}
-
 /** "2026-12-06 13:47:22" → "06/12 13:47". */
 const shortTime = (s: string) => `${s.slice(8, 10)}/${s.slice(5, 7)} ${s.slice(11, 16)}`;
 
@@ -138,7 +98,6 @@ export interface CoachOptions {
 
 export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void {
   root.innerHTML = TEMPLATE;
-  mountTips(root);
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => byId<T>(id, root);
 
   let store: HistoryStore | null = null;
@@ -158,6 +117,26 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
   const openImportant = new Set<string>();
   /** "Todo el historial" se muestra a pedido, o cuando se filtra desde otra tarjeta. */
   let showAll = false;
+
+  // Replayer: busca la mano por clave y usa su análisis (o lo calcula si todavía no está).
+  let indexed: HandRow[] = [];
+  let byKey = new Map<string, HandRow>();
+  const replayer = mountReplayer(root, {
+    get(k) {
+      if (indexed !== rows) {
+        indexed = rows;
+        byKey = new Map(rows.map((r) => [handKey(r.hand), r]));
+      }
+      const r = byKey.get(k);
+      if (!r) return undefined;
+      let a = analyses.get(k);
+      if (!a) {
+        const fresh = analyzeHand(r.hand);
+        if (fresh) analyses.set(k, (a = fresh));
+      }
+      return { hand: r.hand, analysis: a ?? null };
+    },
+  });
 
   /** Analiza las manos que faltan, de a 40, y dibuja los grupos al terminar. */
   function ensureAnalysis(): void {
@@ -204,8 +183,13 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
 
   /** Detalle de una mano: el análisis del motor y el relato. */
   function detailHtml(r: HandRow): string {
-    const a = analyses.get(handKey(r.hand));
-    return (a ? analysisTable(a) : '') + storyHtml(r.hand);
+    const k = handKey(r.hand);
+    const a = analyses.get(k);
+    return (
+      `<div class="an-actions"><button type="button" class="btn primary" data-replay="${esc(k)}">▶ Ver en la mesa</button></div>` +
+      (a ? analysisTable(a) : '') +
+      storyHtml(r.hand)
+    );
   }
 
   function importantBox(): string {
@@ -472,6 +456,10 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
   bindDxDialog($<HTMLDialogElement>('hs-leaks-dialog'), (btn) => {
     const leak = report?.leaks.find((l) => l.id === btn.dataset['dx']);
     if (!leak) return;
+    if (btn.dataset['do'] === 'replay') {
+      replayer.open(leak.keys, { focus: 'mistake', label: leak.title });
+      return;
+    }
     if (btn.dataset['do'] === 'practice' && leak.practice) {
       options.practice?.(leak.practice);
       return;
@@ -499,7 +487,7 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
         what: l.what,
         how: l.how,
         examples: l.examples,
-        actions: `<button type="button" class="btn ghost" data-dx="${l.id}" data-do="hands">Ver esas ${l.keys.length} manos</button>${practice}`,
+        actions: `<button type="button" class="btn ghost" data-dx="${l.id}" data-do="hands">Ver esas ${l.keys.length} manos</button><button type="button" class="btn ghost" data-dx="${l.id}" data-do="replay">Repasar en la mesa</button>${practice}`,
       });
     };
     const good = (g: Strength) =>
@@ -554,6 +542,21 @@ export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void 
     if (byBtn) {
       statsBy = byBtn.dataset['v'] as typeof statsBy;
       $('hs-stats').innerHTML = statsBox();
+      return;
+    }
+    const replayBtn = t.closest<HTMLElement>('[data-replay]');
+    if (replayBtn) {
+      replayer.open([replayBtn.dataset['replay'] ?? '']);
+      return;
+    }
+    const replayGroup = t.closest<HTMLElement>('[data-replay-group]');
+    if (replayGroup) {
+      const g = groups?.find((x) => x.id === replayGroup.dataset['replayGroup']);
+      if (g)
+        replayer.open(g.keys, {
+          label: g.title,
+          ...(g.kind === 'big' ? {} : { focus: g.id as PatternId }),
+        });
       return;
     }
     const groupBtn = t.closest<HTMLElement>('[data-group]');

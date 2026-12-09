@@ -4,6 +4,7 @@
  * `analysis.ts` e `important.ts`.
  */
 import { esc } from '../ui/dom';
+import { gloss } from '../ui/glossary';
 import type { DecisionFacts, HandAnalysis, PatternId, Verdict } from './analysis';
 import type { GroupKind, HandGroup } from './important';
 
@@ -56,7 +57,7 @@ export function decisionLine(d: DecisionFacts): string {
     parts.push(`tu rango dice ${exp}`);
   }
   if (d.made) parts.push(esc(d.made) + (d.draws ? ` + ${esc(d.draws)}` : ''));
-  return parts.join(' · ');
+  return gloss(parts.join(' · '));
 }
 
 /** La decisión que da el patrón del grupo (o la más importante de la mano). */
@@ -97,14 +98,14 @@ export function analysisTable(a: HandAnalysis): string {
       </tr>`;
     })
     .join('');
-  return `<div class="an-box">
+  return gloss(`<div class="an-box">
     <h4>Análisis del motor</h4>
     ${villain ? `<p class="small">Rival de referencia: <b>${esc(villain.name)}</b>, que ${esc(villain.line)}. Su rango se va estrechando con cada acción después del flop.</p>` : ''}
     <div class="table-scroll"><table class="data-table an-table">
       <thead><tr><th class="l">Calle</th><th class="l">Vos</th><th>Bote</th><th>Precio</th><th>Tu equidad</th><th class="l">Tu mano</th><th class="l">Veredicto</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
     <p class="muted small">La equidad es contra el rango estimado del rival, no contra sus cartas: así se juzga la decisión y no el resultado. Con más de un rival no se calcula.</p>
-  </div>`;
+  </div>`);
 }
 
 /** Cuántas manos se muestran de entrada en cada grupo. */
@@ -133,8 +134,8 @@ export function groupHtml(
     })
     .join('');
   return `<div class="an-group ${g.kind} open">${head}
-    <p class="small muted an-about">${esc(g.about)}</p>
+    <p class="small muted an-about">${gloss(esc(g.about))}</p>
     <div class="an-hands">${rows}</div>
-    ${g.keys.length > GROUP_PREVIEW ? `<button type="button" class="btn ghost" data-group-all="${g.id}">Ver las ${g.keys.length} manos en el historial</button>` : ''}
+    <div class="an-group-actions"><button type="button" class="btn ghost" data-replay-group="${g.id}">Repasar en la mesa (${g.keys.length})</button>${g.keys.length > GROUP_PREVIEW ? `<button type="button" class="btn ghost" data-group-all="${g.id}">Ver las ${g.keys.length} manos en el historial</button>` : ''}</div>
   </div>`;
 }

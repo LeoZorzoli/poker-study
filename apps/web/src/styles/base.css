@@ -366,3 +366,14 @@ a {
 .data-table .l {
   text-align: left;
 }
+
+/* Términos del glosario: en negrita, con burbuja al pasar el mouse (ui/glossary.ts) */
+.term {
+  cursor: help;
+  text-decoration: underline dotted var(--muted);
+  text-underline-offset: 3px;
+}
+.term:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

@@ -4,8 +4,8 @@
  */
 import { ALL_POSITIONS, type Position, type TableSize } from '../../engine';
 import { ACT_CLASS, ACT_ES, ACT_LABEL } from '../../ui/actions';
-import { backEl, byId, cardEl, cardsInline, el, esc } from '../../ui/dom';
-import { seatXY } from '../../ui/geometry';
+import { byId, cardsInline, el, esc } from '../../ui/dom';
+import { type SeatView, drawBoard, drawSeats } from '../../ui/table';
 import {
   type HandFilter,
   type Order,
@@ -243,49 +243,22 @@ export function mountTrainer(
     if (!pb) return;
     const { table } = pb;
     const h = table.hand;
-    const n = h.n;
-    const hi = table.positions.indexOf(h.hp);
-    const wrap = $('seats');
-    wrap.innerHTML = '';
-    table.positions.forEach((p, idx) => {
-      const k = (idx - hi + n) % n;
-      const xy = seatXY(k, n, 45, 45);
-      const bxy = seatXY(k, n, 31, 27);
+    const seats: SeatView[] = table.positions.map((p) => {
       const s = table.seats[p];
-      const seat = el('div', `seat${p === h.hp ? ' hero' : ''}${s.folded ? ' folded' : ''}`);
-      seat.style.left = `${xy.x}%`;
-      seat.style.top = `${xy.y}%`;
-      const hole = el('div', 'hole');
-      if (p === h.hp) hole.append(cardEl(h.hc[0], true), cardEl(h.hc[1], true));
-      else if (!s.folded) {
-        if (pb!.reveal && p === h.vp && h.vc)
-          hole.append(cardEl(h.vc[0], true), cardEl(h.vc[1], true));
-        else hole.append(backEl(true), backEl(true));
-      }
-      seat.append(hole);
-      seat.append(
-        el(
-          'div',
-          'plate',
-          `<div class="pos">${p === h.hp ? 'VOS · ' : ''}${p}</div><div class="stack">${fmtBB(s.stack)} bb</div>`,
-        ),
-      );
-      if (s.act) seat.append(el('div', `act${s.act === 'Fold' ? ' f' : ''}`, esc(s.act)));
-      wrap.append(seat);
-      if (s.bet > 0) {
-        const b = el('div', 'chip-bet', fmtBB(s.bet));
-        b.style.left = `${bxy.x}%`;
-        b.style.top = `${bxy.y}%`;
-        wrap.append(b);
-      }
-      if (p === 'BTN') {
-        const dxy = seatXY(k + 0.32, n, 37, 34);
-        const d = el('div', 'dealer', 'D');
-        d.style.left = `${dxy.x}%`;
-        d.style.top = `${dxy.y}%`;
-        wrap.append(d);
-      }
+      const hero = p === h.hp;
+      const reveal = pb!.reveal && p === h.vp && h.vc;
+      return {
+        label: `${hero ? 'VOS · ' : ''}${p}`,
+        sub: `${fmtBB(s.stack)} bb`,
+        hero,
+        folded: s.folded,
+        dealer: p === 'BTN',
+        act: s.act,
+        bet: s.bet > 0 ? fmtBB(s.bet) : '',
+        cards: hero ? h.hc : reveal ? h.vc! : s.folded ? null : 'back',
+      };
     });
+    drawSeats($('seats'), seats, table.positions.indexOf(h.hp));
     $('pot').textContent = `Bote: ${fmtBB(potTotal(table))} bb`;
   }
 
@@ -293,16 +266,10 @@ export function mountTrainer(
     if (!pb) return;
     const { table } = pb;
     const cards = table.hand.b ?? [];
-    const board = $('board');
-    board.innerHTML = '';
-    for (let i = 0; i < table.shown; i++) {
-      board.append(
-        cardEl(cards[i]!, false, table.lastDeal && i >= table.lastDeal ? 'deal-in' : ''),
-      );
-    }
-    if (ghostRest)
-      for (let i = table.shown; i < cards.length; i++)
-        board.append(cardEl(cards[i]!, false, 'ghost'));
+    drawBoard($('board'), cards.slice(0, table.shown), {
+      lastDeal: table.lastDeal,
+      ghost: ghostRest ? cards.slice(table.shown) : [],
+    });
     $('street-label').textContent =
       STREETS[table.street] +
       (ghostRest && table.shown < cards.length ? ' · (en gris: lo que venía)' : '');
