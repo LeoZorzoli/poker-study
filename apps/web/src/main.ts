@@ -1,5 +1,6 @@
 import './styles/base.css';
 import './styles/chart.css';
+import './styles/table.css';
 import './styles/trainer.css';
 import './styles/ranges.css';
 import './styles/progress.css';
