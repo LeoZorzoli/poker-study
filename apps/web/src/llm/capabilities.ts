@@ -83,7 +83,10 @@ export function recommend(c: Capabilities): Recommendation {
     return none(
       'Tu navegador no tiene WebGPU. Probá con Chrome o Edge actualizados en una computadora.',
     );
-  if (!c.adapter) return none('WebGPU está, pero no encontró una placa de video que pueda usar.');
+  if (!c.adapter)
+    return none(
+      'WebGPU está, pero no encontró una placa de video que pueda usar. Si antes funcionaba, reiniciá el navegador: después de un error de la placa, Chrome deja WebGPU apagado hasta reiniciar.',
+    );
   if (c.fallbackAdapter)
     return none('La placa de video que ofrece el navegador es una emulación: sería muy lento.');
   if ((c.maxBufferMB ?? 0) < MIN_BUFFER_MB || (c.maxStorageBindingMB ?? 0) < MIN_STORAGE_BINDING_MB)

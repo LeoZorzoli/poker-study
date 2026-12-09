@@ -4,15 +4,15 @@ El coach con IA corre un modelo abierto **en el navegador**, sobre la placa de v
 
 Es compartido, como `engine/`: lo puede usar cualquier módulo.
 
-| Archivo | Qué hace |
-|---|---|
-| `models.ts` | Catálogo: Qwen3.5 0.8B, 2B, 4B y 9B, con descarga, memoria de video y la variante `q4f16_1` o `q4f32_1` según la placa |
+| Archivo           | Qué hace                                                                                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `models.ts`       | Catálogo: Qwen3.5 0.8B, 2B, 4B y 9B, con descarga, memoria de video y la variante `q4f16_1` o `q4f32_1` según la placa                                  |
 | `capabilities.ts` | `detectCapabilities()` lee lo que dice el navegador. `recommend()` decide si se puede correr y con qué modelo (sin tocar el navegador, así tiene tests) |
-| `runtime.ts` | `createLlmRuntime(factory)`: estado (sin modelo, cargando, listo, error), cargar, cancelar, liberar y chatear de a una respuesta. No conoce WebLLM |
-| `webllm.ts` | La fábrica real: WebLLM en un Web Worker, con streaming y sin el modo "pensando" de Qwen |
-| `worker.ts` | El Web Worker donde corre WebLLM |
-| `cache.ts` | Si un modelo ya está bajado, mirando la Cache API sin importar WebLLM |
-| `index.ts` | `getLlm()`, el runtime único de la página, y el modelo elegido (`pk_llm` en localStorage) |
+| `runtime.ts`      | `createLlmRuntime(factory)`: estado (sin modelo, cargando, listo, error), cargar, cancelar, liberar y chatear de a una respuesta. No conoce WebLLM      |
+| `webllm.ts`       | La fábrica real: WebLLM en un Web Worker, con streaming y sin el modo "pensando" de Qwen                                                                |
+| `worker.ts`       | El Web Worker donde corre WebLLM                                                                                                                        |
+| `cache.ts`        | Si un modelo ya está bajado, mirando la Cache API sin importar WebLLM                                                                                   |
+| `index.ts`        | `getLlm()`, el runtime único de la página, y el modelo elegido (`pk_llm` en localStorage)                                                               |
 
 ## Cómo se elige el modelo
 
@@ -58,11 +58,11 @@ stateDiagram-v2
 
 WebLLM pesa ~6 MB y no entra en la carga de la página. Se importa recién al cargar un modelo o al borrarlo, y corre en su propio worker.
 
-| Modelo | Descarga | Memoria de video (f16 / f32) |
-|---|---|---|
-| Qwen3.5 0.8B | 424 MB | 1,6 / 1,9 GB |
-| Qwen3.5 2B | 1,1 GB | 2,2 / 2,6 GB |
-| Qwen3.5 4B | 2,4 GB | 3,9 / 4,7 GB |
-| Qwen3.5 9B | 5 GB | 6,4 / 7,5 GB |
+| Modelo       | Descarga | Memoria de video (f16 / f32) |
+| ------------ | -------- | ---------------------------- |
+| Qwen3.5 0.8B | 424 MB   | 1,6 / 1,9 GB                 |
+| Qwen3.5 2B   | 1,1 GB   | 2,2 / 2,6 GB                 |
+| Qwen3.5 4B   | 2,4 GB   | 3,9 / 4,7 GB                 |
+| Qwen3.5 9B   | 5 GB     | 6,4 / 7,5 GB                 |
 
 Un test verifica los ids, la memoria y la URL contra `prebuiltAppConfig` de WebLLM: si se actualiza la librería y cambian, el test avisa.

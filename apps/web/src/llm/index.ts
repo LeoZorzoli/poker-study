@@ -5,16 +5,19 @@
 export * from './capabilities';
 export * from './models';
 export * from './runtime';
+export * from './system';
 export { isModelCached, modelUrl } from './cache';
 export { deleteCachedModel } from './webllm';
 
 import { type LlmRuntime, createLlmRuntime } from './runtime';
+import { SYSTEM_PROMPT } from './system';
 import { webllmFactory } from './webllm';
 
 let runtime: LlmRuntime | null = null;
 
 /** El runtime de la página: uno solo, así el modelo se carga una vez para todos. */
-export const getLlm = (): LlmRuntime => (runtime ??= createLlmRuntime(webllmFactory));
+export const getLlm = (): LlmRuntime =>
+  (runtime ??= createLlmRuntime(webllmFactory, { system: SYSTEM_PROMPT }));
 
 const KEY = 'pk_llm';
 

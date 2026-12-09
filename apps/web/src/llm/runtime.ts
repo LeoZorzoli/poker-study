@@ -7,6 +7,8 @@
  * lista para sumar otro proveedor (por ejemplo Claude, como opción paga; ver ADR 0001).
  */
 
+import { withSystem } from './system';
+
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant';
   content: string;
@@ -37,8 +39,8 @@ export interface Progress {
 /** Un modelo cargado y listo para responder. */
 export interface Engine {
   chat(messages: readonly ChatMessage[], opts: ChatOptions): Promise<ChatResult>;
-  /** Libera el modelo y su memoria de video. */
-  dispose(): void;
+  /** Libera el modelo y su memoria de video. Termina cuando la placa quedó libre. */
+  dispose(): Promise<void> | void;
 }
 
 /** Carga un modelo (bajándolo si no está en caché). Si `signal` se aborta, corta y rechaza. */
@@ -75,7 +77,12 @@ export class CancelledError extends Error {
   }
 }
 
-export function createLlmRuntime(factory: EngineFactory): LlmRuntime {
+export interface RuntimeOptions {
+  /** Lo que sabe el modelo antes de cualquier pedido: se antepone a todos los chats. */
+  system?: string;
+}
+
+export function createLlmRuntime(factory: EngineFactory, opts: RuntimeOptions = {}): LlmRuntime {
   let state: LlmState = { kind: 'idle' };
   let engine: Engine | null = null;
   let loading: AbortController | null = null;
@@ -84,12 +91,23 @@ export function createLlmRuntime(factory: EngineFactory): LlmRuntime {
 
   const set = (s: LlmState) => {
     state = s;
-    for (const fn of subs) fn(s);
+    for (const fn of subs) {
+      // Un error de quien escucha (la interfaz) no puede romper la carga del modelo.
+      try {
+        fn(s);
+      } catch (err) {
+        console.error(err);
+      }
+    }
   };
 
+  // Un modelo por vez en la placa: la próxima carga espera a que el anterior se libere. Dos
+  // modelos a la vez pueden agotar la memoria de video y tirar el proceso de GPU del navegador.
+  let releasing: Promise<void> = Promise.resolve();
   const release = () => {
-    engine?.dispose();
+    const e = engine;
     engine = null;
+    if (e) releasing = releasing.then(() => Promise.resolve(e.dispose())).catch(() => undefined);
   };
 
   return {
@@ -110,6 +128,8 @@ export function createLlmRuntime(factory: EngineFactory): LlmRuntime {
       loading = ctl;
       set({ kind: 'loading', modelId, progress: 0, text: 'Preparando…' });
       try {
+        await releasing;
+        if (ctl.signal.aborted) throw new CancelledError();
         const e = await factory(
           modelId,
           (p) => {
@@ -118,7 +138,8 @@ export function createLlmRuntime(factory: EngineFactory): LlmRuntime {
           ctl.signal,
         );
         if (ctl.signal.aborted) {
-          e.dispose();
+          engine = e;
+          release();
           throw new CancelledError();
         }
         engine = e;
@@ -144,10 +165,23 @@ export function createLlmRuntime(factory: EngineFactory): LlmRuntime {
       release();
       set({ kind: 'idle' });
     },
-    chat(messages, opts = {}) {
+    chat(messages, chatOpts = {}) {
       const run = async () => {
         if (!engine) throw new Error('No hay un modelo cargado');
-        return engine.chat(messages, opts);
+        try {
+          return await engine.chat(
+            opts.system ? withSystem(messages, opts.system) : messages,
+            chatOpts,
+          );
+        } catch (err) {
+          // Si se perdió la placa, el modelo ya no sirve: queda en error para volver a cargarlo.
+          if (gpuLost(err) && state.kind === 'ready') {
+            const modelId = state.modelId;
+            release();
+            set({ kind: 'error', modelId, message: errorMessage(err) });
+          }
+          throw err;
+        }
       };
       const p = queue.then(run, run);
       queue = p.catch(() => undefined);
@@ -156,11 +190,17 @@ export function createLlmRuntime(factory: EngineFactory): LlmRuntime {
   };
 }
 
+/** Errores que dicen que la placa se perdió (o se reinició) y el modelo ya no está. */
+export const gpuLost = (err: unknown): boolean =>
+  /device.*lost|DeviceLost|already been disposed|ModelNotLoaded/i.test(
+    err instanceof Error ? `${err.name} ${err.message}` : String(err),
+  );
+
 /** El error de WebLLM o del navegador, en una frase entendible. */
 export function errorMessage(err: unknown): string {
   const raw = err instanceof Error ? err.message : String(err);
   if (/shader-f16/i.test(raw)) return 'Tu placa no soporta shader-f16: elegí la variante f32.';
-  if (/device.*lost|DeviceLost/i.test(raw))
+  if (gpuLost(err))
     return 'La placa de video se reinició (suele ser falta de memoria). Probá con un modelo más chico.';
   if (/QuotaExceeded|quota/i.test(raw))
     return 'No hay espacio en el navegador para guardar el modelo.';
@@ -188,4 +228,15 @@ export function progressText(raw: string, progress: number): string {
   if (raw.startsWith('Loading GPU shader')) return `Preparando la placa de video: ${pct}`;
   if (raw.startsWith('Finish loading')) return 'Listo';
   return raw ? `Iniciando: ${pct}` : 'Preparando…';
+}
+
+/**
+ * Qwen3.5 abre la respuesta con un bloque `<think>…</think>` (vacío cuando se le pide no
+ * pensar): no es parte de la respuesta. Mientras el bloque no cierra no se muestra nada.
+ */
+export function stripThinking(text: string): string {
+  const t = text.trimStart();
+  if (!t.startsWith('<think>')) return t && '<think>'.startsWith(t) ? '' : text;
+  const end = t.indexOf('</think>');
+  return end < 0 ? '' : t.slice(end + '</think>'.length).trimStart();
 }
