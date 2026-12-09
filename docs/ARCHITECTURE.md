@@ -352,7 +352,7 @@ flowchart LR
 | `bankroll/` | Banca | Tu plata, cargada a mano (`localStorage`) |
 | `engine/`, `ui/`, `lib/` | Compartido | — |
 
-Ningún módulo importa a otro (lo verifica `src/modules.test.ts`). Solo `main.ts` los conecta: por ejemplo, "Practicar" desde Coach llama al entrenador por una función que le pasa `main.ts`.
+El modelo de lenguaje local también es compartido: `llm/` detecta qué soporta el equipo, recomienda un modelo y lo corre con WebLLM en un Web Worker (ver `apps/web/src/llm/README.md`). Ningún módulo importa a otro (lo verifica `src/modules.test.ts`). Solo `main.ts` los conecta: por ejemplo, "Practicar" desde Coach llama al entrenador por una función que le pasa `main.ts`.
 
 Coach y Práctica tienen cada uno su diagnóstico ("Dónde mejorar"), con modelos distintos: Coach juzga tus manos reales contra los rangos (`coach/leaks.ts`) y Práctica juzga tus respuestas al entrenador (`practice/progress/diagnosis.ts`). Coach además analiza cada mano con el motor (`coach/analysis.ts`): el rango estimado del rival (`engine/villain.ts`), la textura del board (`engine/texture.ts`) y la equidad contra ese rango. Ese análisis es lo que va a recibir el coach con IA para comentar cada mano: el motor calcula y la IA explica (ADR 0002). La mesa (asientos, fichas, dealer y board) también es compartida: `ui/table.ts` y `styles/table.css` la dibujan para el entrenador y para el replayer de Coach. Las palabras de póker de los análisis y diagnósticos (gutshot, SPR, equidad…) se marcan con `ui/glossary.ts`, y `ui/tips.ts` muestra su explicación en una burbuja al pasar el mouse, en toda la página. Lo que comparten los dos diagnósticos es cómo se ve: el resumen, el detalle en un modal y sus estilos están en `ui/diagnosis.ts` y `styles/diagnosis.css`.
 

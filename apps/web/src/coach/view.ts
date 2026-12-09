@@ -20,6 +20,7 @@ import { analysisTable, groupHtml } from './analysis-view';
 import { describeHand } from './describe';
 import { type GroupId, type HandGroup, groupHands } from './important';
 import { mountReplayer } from './replayer-view';
+import { mountAiPanel } from './ai-panel';
 import { findLeaks, type Leak, type LeakReport, type Strength } from './leaks';
 import { readHistoryFiles } from './files';
 import { parseHistory } from './parse';
@@ -52,6 +53,7 @@ const TEMPLATE = `
     <button class="btn ghost danger" id="hs-clear" type="button">Borrar historial</button>
   </div>
   <div class="notice hidden" id="hs-notice" role="status"></div>
+  <div id="ai-host"></div>
   <div id="hs-body"></div>
   ${dxDialog('hs-leaks', 'Dónde mejorar')}`;
 
@@ -98,6 +100,7 @@ export interface CoachOptions {
 
 export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void {
   root.innerHTML = TEMPLATE;
+  mountAiPanel(byId('ai-host', root));
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => byId<T>(id, root);
 
   let store: HistoryStore | null = null;

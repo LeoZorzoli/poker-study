@@ -5,7 +5,7 @@
  * - `coach/`: tus partidas reales (el historial importado). Sin plata: eso es de la banca.
  * - `bankroll/`: tu plata, cargada a mano.
  *
- * Pueden usar lo compartido (`engine/`, `ui/`, `lib/`), pero ninguno importa a otro: solo
+ * Pueden usar lo compartido (`engine/`, `llm/`, `ui/`, `lib/`), pero ninguno importa a otro: solo
  * `main.ts` los conecta (por ejemplo, "Practicar" desde Coach llama al entrenador por una
  * función que le pasa main).
  */

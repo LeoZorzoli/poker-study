@@ -35,7 +35,7 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho
 ## Sección 3 — Coach con LLM en el navegador → `v0.4.0`
 | # | Rama | Hito | Estado |
 |---|---|---|---|
-| 3.1 | `feat/webllm-runtime` | WebLLM en un Web Worker: detección de capacidades, descarga y caché del modelo, progreso | ⬜ |
+| 3.1 | `feat/webllm-runtime` | WebLLM en un Web Worker: detección de capacidades, descarga y caché del modelo, progreso. Tarjeta **Coach con IA** en Coach para elegir el modelo (Qwen3.5 0.8B a 9B), bajarlo, cancelarlo, borrarlo y probarlo | 🟨 |
 | 3.2 | `feat/agente-tools` | Loop del agente, protocolo de tools y salida estructurada con JSON Schema | ⬜ |
 | 3.3 | `feat/fallbacks` | Reintentos, reparación de JSON, timeouts y cadena de fallbacks hasta las plantillas | ⬜ |
 | 3.4 | `feat/rag-teoria` | Corpus de teoría, índice de embeddings en el build y búsqueda en el navegador | ⬜ |
