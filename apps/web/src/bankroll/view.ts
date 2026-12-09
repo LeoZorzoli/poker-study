@@ -142,7 +142,7 @@ const TEMPLATE = `
       <div class="kpis" id="bk-kpis"></div>
       <div class="card-box hidden" id="bk-breakdown-box">
         <h3>Por modalidad y mesa</h3>
-        <div class="table-scroll"><table class="bk-table breakdown" id="bk-breakdown"></table></div>
+        <div class="table-scroll"><table class="data-table bk-table breakdown" id="bk-breakdown"></table></div>
       </div>
       <div class="card-box chart-box">
         <h3>Resultado por día</h3>
@@ -159,7 +159,7 @@ const TEMPLATE = `
       </div>
       <div class="card-box">
         <h3>Historial por día</h3>
-        <div class="table-scroll"><table class="bk-table" id="bk-table"></table></div>
+        <div class="table-scroll"><table class="data-table bk-table" id="bk-table"></table></div>
       </div>
     </div>
   </div>`;

@@ -1,10 +1,11 @@
 {
   "name": "@poker-study/web",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "generate:hands": "tsx scripts/generate-hands.ts",
+    "history": "tsx scripts/history.ts",
     "predev": "tsx scripts/generate-hands.ts --if-missing",
     "dev": "vite",
     "prebuild": "tsx scripts/generate-hands.ts",

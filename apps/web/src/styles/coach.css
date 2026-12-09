@@ -1,0 +1,341 @@
+/* ---------- Historial ---------- */
+.hs-bar .spacer {
+  flex: 1;
+}
+#tab-coach .progress-grid {
+  margin-bottom: 14px;
+}
+
+/* Arrastrar archivos sobre la pestaña */
+#tab-coach.hs-dragging {
+  outline: 2px dashed var(--accent);
+  outline-offset: 6px;
+  border-radius: var(--radius);
+}
+.hs-empty {
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+
+/* Filtros de la lista de manos */
+.hs-filters {
+  margin-bottom: 8px;
+}
+.hs-filters .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+/* Filas que se pueden tocar */
+.hs-row,
+.hs-session {
+  cursor: pointer;
+}
+.hs-row:hover td,
+.hs-session:hover td,
+.hs-row.open td,
+.hs-session.active td {
+  background: var(--panel-2);
+}
+.hs-row:focus-visible,
+.hs-session:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.hs-session.active td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+#hs-hands-box > .btn {
+  margin-top: 10px;
+}
+
+/* Relato de una mano */
+.hs-detail td {
+  background: var(--panel-2);
+  text-align: left;
+  white-space: normal;
+}
+.hs-story {
+  padding: 4px 6px 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.hs-story p {
+  margin: 6px 0;
+}
+.hs-street {
+  margin: 8px 0;
+}
+.hs-street-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.hs-street ul,
+.hs-results {
+  margin: 2px 0 0;
+  padding-left: 18px;
+}
+.hs-results {
+  color: var(--muted);
+}
+.hs-hero {
+  color: var(--accent);
+}
+
+/* Estadísticas */
+.hs-stats td.hs-few {
+  opacity: 0.5;
+}
+.hs-stats tr.hs-total td {
+  font-weight: 600;
+  border-top: 1px solid var(--line);
+}
+.hs-tip-target {
+  cursor: help;
+  border-bottom: 1px dotted var(--muted);
+}
+.hs-tip-target:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.hs-stats td[data-tip] {
+  cursor: default;
+}
+.hs-note {
+  margin: 8px 0 0;
+}
+.hs-tip {
+  position: fixed;
+  z-index: 50;
+  max-width: 240px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+.hs-tip[hidden] {
+  display: none;
+}
+
+.hs-meta {
+  margin: 0 0 12px;
+}
+
+/* Manos importantes: grupos por patrón y análisis del motor */
+.an-group {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--muted);
+  border-radius: 8px;
+  margin-top: 8px;
+}
+.an-group.mistake {
+  border-left-color: var(--bad);
+}
+.an-group.doubtful {
+  border-left-color: var(--accent);
+}
+.an-group.good {
+  border-left-color: var(--good);
+}
+.an-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.an-group-head:hover {
+  background: var(--panel-2);
+}
+.an-group-head:focus-visible,
+.an-hand-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.an-kind {
+  min-width: 86px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.an-kind.mistake {
+  color: var(--bad);
+}
+.an-kind.doubtful {
+  color: var(--accent);
+}
+.an-kind.good {
+  color: var(--good);
+}
+.an-title {
+  flex: 1;
+  font-weight: 600;
+}
+.an-about {
+  margin: 0 12px 6px;
+}
+.an-group > .btn {
+  margin: 4px 12px 10px;
+}
+.an-hands {
+  padding: 0 6px 4px;
+}
+.an-hand-row {
+  display: grid;
+  grid-template-columns: 84px 52px 70px 150px 80px 1fr;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.an-hand-row:hover,
+.an-hand.open .an-hand-row {
+  background: var(--panel-2);
+}
+.an-line {
+  color: var(--muted);
+}
+.an-line b {
+  color: var(--text);
+}
+.an-detail {
+  padding: 4px 8px 10px;
+  background: var(--panel-2);
+}
+.an-box h4 {
+  margin: 6px 0;
+}
+.an-table td,
+.an-table th {
+  vertical-align: top;
+}
+.an-v {
+  font-weight: 600;
+}
+.an-v.good {
+  color: var(--good);
+}
+.an-v.doubtful {
+  color: var(--accent);
+}
+.an-v.mistake {
+  color: var(--bad);
+}
+@media (max-width: 760px) {
+  .an-hand-row {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .an-line {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Replayer */
+.an-actions {
+  margin: 6px 0;
+}
+.an-group-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 12px 10px;
+}
+.rp-dialog {
+  width: min(1180px, calc(100vw - 24px));
+}
+.rp-body {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 14px;
+}
+.rp-body .felt-outer {
+  margin-top: 30px;
+}
+.rp-hands {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.rp-decision {
+  min-height: 64px;
+}
+.rp-panel {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--muted);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.rp-panel.good {
+  border-left-color: var(--good);
+}
+.rp-panel.doubtful {
+  border-left-color: var(--accent);
+}
+.rp-panel.mistake {
+  border-left-color: var(--bad);
+}
+.rp-panel p {
+  margin: 4px 0;
+}
+.rp-side {
+  display: flex;
+  flex-direction: column;
+  max-height: 560px;
+  min-height: 0;
+}
+.rp-side h3 {
+  margin: 0 0 8px;
+}
+.rp-side .log li {
+  cursor: pointer;
+}
+.rp-side .log li.current {
+  background: var(--panel-2);
+  box-shadow: inset 3px 0 0 var(--accent);
+  padding-left: 6px;
+}
+.seat.verdict-mistake .plate {
+  border-color: var(--bad);
+  box-shadow: 0 0 0 2px var(--bad);
+}
+.seat.verdict-doubtful .plate {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.seat.verdict-good .plate {
+  border-color: var(--good);
+  box-shadow: 0 0 0 2px var(--good);
+}
+@media (max-width: 900px) {
+  .rp-body {
+    grid-template-columns: 1fr;
+  }
+}

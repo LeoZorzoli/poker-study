@@ -19,9 +19,9 @@ flowchart LR
 
     subgraph WEB["Navegador · app estática en GitHub Pages"]
         direction TB
-        UI["UI<br/>Entrenador · Rangos · Banca · Coach"]
+        UI["UI<br/>Práctica · Coach · Banca"]
         subgraph CORE["Núcleo determinístico (JS)"]
-            PARSER["Parser GGPoker<br/>(.txt / .zip)"]
+            PARSER["Parser de historiales<br/>(GG, Stars · .txt / .zip)"]
             ENGINE["Motor<br/>evaluador · equidad · rangos"]
             STATS["Estadísticas<br/>VPIP · PFR · 3bet · bb/100"]
             LEAKS["Detector de leaks<br/>(reglas)"]
@@ -59,7 +59,7 @@ flowchart LR
 
 | Pieza | Dónde corre | Tecnología | Qué hace |
 |---|---|---|---|
-| UI | Navegador | Vite + TypeScript, sin framework pesado | Entrenador, rangos, banca y coach |
+| UI | Navegador | Vite + TypeScript, sin framework pesado | Práctica (entrenador, progreso, rangos), Coach y Banca |
 | Núcleo determinístico | Navegador (Web Worker) | TypeScript | Parsear historiales, calcular equidad y estadísticas, detectar leaks |
 | Coach | Navegador (Web Worker) | WebLLM (`@mlc-ai/web-llm`) | Explicar los errores y responder preguntas usando las tools |
 | RAG | Navegador | Embeddings con `transformers.js` + índice precalculado | Buscar teoría relevante para cada explicación |
@@ -68,7 +68,7 @@ flowchart LR
 | Base de datos | Servidor | PostgreSQL | Usuarios, datos sincronizados, eventos de telemetría |
 | Evals | Local / CI | Python + `llama.cpp` | Medir la calidad del coach con los mismos modelos |
 
-## 3. Flujo principal: analizar una sesión de GGPoker
+## 3. Flujo principal: analizar una sesión (GGPoker u otra sala)
 
 ```mermaid
 sequenceDiagram
@@ -330,7 +330,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    GS["Set dorado<br/>3000 manos generadas<br/>+ manos reales anonimizadas"] --> RUN["Runner de evals (Python)<br/>mismo modelo cuantizado vía llama.cpp"]
+    GS["Set dorado<br/>3000 manos generadas<br/>+ manos inventadas de historial"] --> RUN["Runner de evals (Python)<br/>mismo modelo cuantizado vía llama.cpp"]
     RUN --> M1["Exactitud de la acción<br/>vs. el motor"]
     RUN --> M2["JSON válido al primer intento"]
     RUN --> M3["Alucinaciones numéricas<br/>(números que no vinieron de una tool)"]
@@ -341,7 +341,22 @@ flowchart LR
     GATE -->|no| PASS[OK]
 ```
 
-## 9. Estructura del repositorio (objetivo)
+## 9. Estructura del repositorio
+
+### 9.1 Hoy: tres módulos en `apps/web/src`
+
+| Carpeta | Módulo | Sus datos |
+|---|---|---|
+| `practice/` (`trainer/`, `progress/`, `ranges/`) | Práctica: entrenador, progreso (con su diagnóstico) y rangos | Tus respuestas al entrenador, con lo que elegiste en cada decisión (`localStorage`) |
+| `coach/` | Coach: historial importado, estadísticas, dónde mejorar | Tus manos reales, anonimizadas (IndexedDB), sin plata |
+| `bankroll/` | Banca | Tu plata, cargada a mano (`localStorage`) |
+| `engine/`, `ui/`, `lib/` | Compartido | — |
+
+Ningún módulo importa a otro (lo verifica `src/modules.test.ts`). Solo `main.ts` los conecta: por ejemplo, "Practicar" desde Coach llama al entrenador por una función que le pasa `main.ts`.
+
+Coach y Práctica tienen cada uno su diagnóstico ("Dónde mejorar"), con modelos distintos: Coach juzga tus manos reales contra los rangos (`coach/leaks.ts`) y Práctica juzga tus respuestas al entrenador (`practice/progress/diagnosis.ts`). Coach además analiza cada mano con el motor (`coach/analysis.ts`): el rango estimado del rival (`engine/villain.ts`), la textura del board (`engine/texture.ts`) y la equidad contra ese rango. Ese análisis es lo que va a recibir el coach con IA para comentar cada mano: el motor calcula y la IA explica (ADR 0002). La mesa (asientos, fichas, dealer y board) también es compartida: `ui/table.ts` y `styles/table.css` la dibujan para el entrenador y para el replayer de Coach. Las palabras de póker de los análisis y diagnósticos (gutshot, SPR, equidad…) se marcan con `ui/glossary.ts`, y `ui/tips.ts` muestra su explicación en una burbuja al pasar el mouse, en toda la página. Lo que comparten los dos diagnósticos es cómo se ve: el resumen, el detalle en un modal y sus estilos están en `ui/diagnosis.ts` y `styles/diagnosis.css`.
+
+### 9.2 Objetivo
 
 ```
 apps/web/            front (Vite + TS): UI, núcleo, workers del coach

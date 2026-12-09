@@ -20,3 +20,7 @@ Thumbs.db
 
 # Base de manos generada en cada build (npm run generate:hands)
 apps/web/public/data/
+
+# Historiales de manos reales del usuario: nunca se commitean, ni anonimizados.
+# Los fixtures de apps/web/src/history/fixtures/ son manos inventadas.
+.hist/
