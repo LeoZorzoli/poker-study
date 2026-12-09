@@ -76,6 +76,20 @@ Con esos hechos el motor da un **veredicto** (bien, dudosa o error) y un **patr�
 
 El análisis se calcula de a tandas de 40 manos, para no congelar la pantalla (~2 s para 1.300 manos), y se guarda en memoria. Lo que el motor no hace es explicar en lenguaje natural ni proponer cómo jugarla: eso lo va a hacer el coach con IA (sección 3), que va a recibir este mismo análisis como datos.
 
+## Replayer
+
+`replay.ts` convierte una mano en cuadros: uno con las ciegas y los antes, uno por cada acción, uno por cada reparto del board y uno final con las cartas que se mostraron y quién cobró. Los montos van en bb. Cada decisión de Hero lleva su índice, que es el mismo orden de `HandAnalysis.decisions`, así el análisis del motor aparece en el cuadro justo. Las cartas de los rivales solo se ven al final, y solo si las mostraron.
+
+`replayer-view.ts` lo muestra en un modal sobre la misma mesa del entrenador (`ui/table.ts`). Tiene paso a paso, reproducción que se frena en cada decisión de Hero y el historial de acciones con el veredicto de cada decisión. Al tocar una línea del historial se salta a ese momento.
+
+Se abre desde tres lugares:
+
+- **Una mano** (en Manos importantes o en Todo el historial): "Ver en la mesa".
+- **Un grupo de manos importantes:** "Repasar en la mesa" recorre sus manos y arranca cada una en la decisión del patrón.
+- **Un leak de Dónde mejorar:** "Repasar en la mesa" arranca cada mano en el error.
+
+Teclas: ← → paso a paso · espacio reproduce o frena · Inicio / Fin · RePág / AvPág mano anterior o siguiente · D tu próxima decisión.
+
 ## Salas
 
 | Sala | Estado | Cómo se probó |

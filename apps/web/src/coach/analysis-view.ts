@@ -135,6 +135,6 @@ export function groupHtml(
   return `<div class="an-group ${g.kind} open">${head}
     <p class="small muted an-about">${esc(g.about)}</p>
     <div class="an-hands">${rows}</div>
-    ${g.keys.length > GROUP_PREVIEW ? `<button type="button" class="btn ghost" data-group-all="${g.id}">Ver las ${g.keys.length} manos en el historial</button>` : ''}
+    <div class="an-group-actions"><button type="button" class="btn ghost" data-replay-group="${g.id}">Repasar en la mesa (${g.keys.length})</button>${g.keys.length > GROUP_PREVIEW ? `<button type="button" class="btn ghost" data-group-all="${g.id}">Ver las ${g.keys.length} manos en el historial</button>` : ''}</div>
   </div>`;
 }
