@@ -4,6 +4,7 @@
  * propio modelo. Estilos en `styles/diagnosis.css`.
  */
 import { esc } from './dom';
+import { gloss } from './glossary';
 
 /** strong = importante · mild = a mejorar · good = lo que hacés bien. */
 export type DxLevel = 'strong' | 'mild' | 'good';
@@ -51,8 +52,8 @@ export function dxArticle(a: DxArticle): string {
   return `<article class="dx-item ${a.level}">
     <div class="dx-head"><span class="dx-sev">${LEVEL_LABEL[a.level]}</span><h4>${esc(a.title)}</h4>
       <span class="muted small">${a.meta}</span></div>
-    <p>${esc(a.what)}</p>
-    <p class="dx-how"><b>${howLabel}:</b> ${esc(a.how)}</p>
+    <p>${gloss(esc(a.what))}</p>
+    <p class="dx-how"><b>${howLabel}:</b> ${gloss(esc(a.how))}</p>
     ${a.examples?.length ? `<p class="small muted">Manos: ${a.examples.map((e) => `<code>${esc(e)}</code>`).join(' ')}</p>` : ''}
     ${a.actions ? `<div class="dx-actions">${a.actions}</div>` : ''}
   </article>`;

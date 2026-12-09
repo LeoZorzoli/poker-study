@@ -66,47 +66,6 @@ const statCell = (s: PlayerStats, k: (typeof STAT_KEYS)[number]) => {
   return `<td class="${r.opp < FEW ? 'hs-few' : ''}" data-tip="${r.hit} de ${r.opp}${r.opp < FEW ? ' · todavía es poca muestra' : ''}">${Math.round(r.value * 100)}%</td>`;
 };
 
-/**
- * Burbuja de ayuda para los elementos con `data-tip`: aparece al pasar el mouse o al enfocarlos
- * (con el teclado o tocándolos). Es una sola, con posición fija, para que no la corte el scroll
- * horizontal de las tablas.
- */
-function mountTips(root: HTMLElement): void {
-  const tip = document.createElement('div');
-  tip.className = 'hs-tip';
-  tip.setAttribute('role', 'tooltip');
-  tip.hidden = true;
-  root.append(tip);
-  const show = (el: HTMLElement) => {
-    tip.textContent = el.dataset['tip'] ?? '';
-    tip.hidden = false;
-    const r = el.getBoundingClientRect();
-    const w = tip.offsetWidth;
-    const h = tip.offsetHeight;
-    const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
-    const above = r.top - h - 8;
-    tip.style.left = `${left}px`;
-    tip.style.top = `${above >= 8 ? above : r.bottom + 8}px`;
-  };
-  const hide = () => {
-    tip.hidden = true;
-  };
-  const target = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>('[data-tip]');
-  root.addEventListener('mouseover', (e) => {
-    const el = target(e);
-    if (el) show(el);
-  });
-  root.addEventListener('mouseout', (e) => {
-    if (target(e)) hide();
-  });
-  root.addEventListener('focusin', (e) => {
-    const el = target(e);
-    if (el) show(el);
-  });
-  root.addEventListener('focusout', hide);
-  window.addEventListener('scroll', hide, { passive: true });
-}
-
 /** "2026-12-06 13:47:22" → "06/12 13:47". */
 const shortTime = (s: string) => `${s.slice(8, 10)}/${s.slice(5, 7)} ${s.slice(11, 16)}`;
 
@@ -139,7 +98,6 @@ export interface CoachOptions {
 
 export function mountCoach(root: HTMLElement, options: CoachOptions = {}): void {
   root.innerHTML = TEMPLATE;
-  mountTips(root);
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => byId<T>(id, root);
 
   let store: HistoryStore | null = null;

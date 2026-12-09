@@ -16,6 +16,7 @@ import { loadHands } from './practice/trainer/hands-file';
 import { loadProgress } from './practice/trainer/progress';
 import { mountTrainer, type TrainerApi } from './practice/trainer/view';
 import { byId, esc } from './ui/dom';
+import { mountTips } from './ui/tips';
 
 /**
  * Tres secciones, cada una con un rol:
@@ -92,6 +93,8 @@ for (const btn of app.querySelectorAll<HTMLButtonElement>('.subtabs button'))
 
 mountRanges(byId('tab-ranges'));
 mountBankroll(byId('tab-bankroll'));
+mountTips(document.body);
+
 mountCoach(byId('tab-coach'), {
   practice: (f) => {
     if (!trainerApi) return;

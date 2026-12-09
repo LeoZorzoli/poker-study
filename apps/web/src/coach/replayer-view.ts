@@ -7,6 +7,7 @@
  * anterior o siguiente · D tu próxima decisión.
  */
 import { byId, cardsInline, esc } from '../ui/dom';
+import { gloss } from '../ui/glossary';
 import { type SeatView, drawBoard, drawSeats } from '../ui/table';
 import type { DecisionFacts, HandAnalysis, PatternId, Verdict } from './analysis';
 import { decisionLine } from './analysis-view';
@@ -115,12 +116,12 @@ function decisionPanel(d: DecisionFacts, hero: boolean): string {
   ]
     .filter(Boolean)
     .join(' · ');
-  return `<div class="rp-panel ${v ?? ''}">
+  return gloss(`<div class="rp-panel ${v ?? ''}">
     <div class="rp-panel-head">${hero ? '<b>Tu decisión</b>' : ''} ${tag}</div>
     <p>${decisionLine(d)}</p>
     ${extra ? `<p class="small muted">${extra}</p>` : ''}
     ${villain}
-  </div>`;
+  </div>`);
 }
 
 export function mountReplayer(host: HTMLElement, src: ReplayerSource): Replayer {
