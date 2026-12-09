@@ -28,8 +28,9 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho
 | 2.3 | `feat/estadisticas-jugador` | VPIP, PFR, 3-bet, fold a 3-bet, C-bet, WTSD, W$SD, WWSF y AF por posición y por stake, en la pestaña Historial | ✅ |
 | 2.4 | `feat/detector-leaks` | "Dónde mejorar" en Historial: cada decisión preflop comparada con los rangos del entrenador (abrir, limp, defender, seguir ante 3-bet) y reglas postflop por estadísticas; cada leak con tus números, ejemplos, cómo mejorar, sus manos y un botón para practicarlo en el entrenador | ✅ |
 | 2.5 | `feat/tres-pestanas` | Tres secciones con un rol cada una: **Práctica** (Entrenar, Progreso y Rangos), **Coach** (el historial importado, con lo que hacés bien y mal) y **Banca** (la plata, cargada a mano). Coach no trae plata de la sala: los resultados van en bb | ✅ |
-| 2.6 | `feat/practica-diagnostico` | "Dónde mejorar" en Práctica → Progreso: cada respuesta guarda lo que elegiste, y los errores que repetís en el entrenador (abrir fuera de rango, pagar sin el precio, pasar con manos de valor…) salen con tus números, una enseñanza por spot, el repaso de esas manos y la práctica del spot; también lo que hacés bien | 🟨 |
-| 2.7 | `feat/replayer` | Replayer en Coach: cada mano en la mesa, acción por acción, y repaso de las manos de un leak marcando dónde te desviaste | ⬜ |
+| 2.6 | `feat/practica-diagnostico` | "Dónde mejorar" en Práctica → Progreso: cada respuesta guarda lo que elegiste, y los errores que repetís en el entrenador (abrir fuera de rango, pagar sin el precio, pasar con manos de valor…) salen con tus números, una enseñanza por spot, el repaso de esas manos y la práctica del spot; también lo que hacés bien | ✅ |
+| 2.7 | `feat/analisis-manos` | El motor analiza cada mano de Coach, decisión por decisión: bote, pot odds, tamaño de apuesta, SPR, posición, textura del board, rango estimado del rival según su línea y tu equidad contra ese rango, con un veredicto. **Manos importantes** agrupadas por patrón (errores, dudosas, aciertos y botes grandes) y **Todo el historial** aparte | 🟨 |
+| 2.8 | `feat/replayer` | Replayer en Coach: cada mano en la mesa, acción por acción, y repaso de las manos de un leak marcando dónde te desviaste | ⬜ |
 
 ## Sección 3 — Coach con LLM en el navegador → `v0.4.0`
 | # | Rama | Hito | Estado |
@@ -40,6 +41,7 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ hecho
 | 3.4 | `feat/rag-teoria` | Corpus de teoría, índice de embeddings en el build y búsqueda en el navegador | ⬜ |
 | 3.5 | `feat/memoria` | Perfil de leaks persistente y su uso en el prompt | ⬜ |
 | 3.6 | `feat/chat-coach` | Chat libre con el coach, con tools y memoria | ⬜ |
+| 3.7 | `feat/coach-por-mano` | El coach comenta cada mano importante: qué hiciste mal en esa mano y cómo la hubiera jugado, a partir del análisis del motor (2.7) y pidiéndole las cuentas por tools | ⬜ |
 
 ## Sección 4 — Backend → `v0.5.0`
 | # | Rama | Hito | Estado |
@@ -76,7 +78,7 @@ Coach con Claude como proveedor opcional pago, cupos y pagos. Fuera de alcance h
 | Cómo funciona un LLM | 3.1 (tokens, contexto, cuantización), 6.2 |
 | Tool calling | 3.2 |
 | RAG, embeddings y búsqueda vectorial | 3.4 |
-| Un agente real, uno solo | 3.2–3.6 |
+| Un agente real, uno solo | 3.2–3.7 |
 | Memoria | 3.5 |
 | Tools de verdad, no mocks | 3.2 (motor real) |
 | Reintentos y fallbacks | 3.3 |
